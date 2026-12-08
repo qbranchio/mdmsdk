@@ -25,10 +25,10 @@ class DeviceOSBehindData:
     """ 
         Attributes:
             device_id (UUID):
-            latest_version (None | str): The newest iOS Apple publishes for its model; null when unknown.
+            latest_version (None | str): The newest version Apple publishes for the device; null when unknown.
             member_id (None | UUID): The member who owns the device; null when it is the tenant's.
-            minimum_version (None | str): The tenant's minimum iOS version; null when it sets none.
-            os_version (str): The iOS version the device runs.
+            minimum_version (None | str): The tenant's minimum for the device's platform; null when it sets none.
+            os_version (str): The OS version the device runs.
             tenant_external_id (None | str): The account's own id for the tenant; null when it has none.
             tenant_id (UUID):
      """

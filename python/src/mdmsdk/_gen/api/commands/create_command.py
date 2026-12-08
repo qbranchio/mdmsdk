@@ -138,7 +138,10 @@ def sync_detailed(
     """ Send a command
 
      Accepts a command for an enrolled device. It is handed to the MDM server after the request commits;
-    its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+    its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll
+    asks the device to remove its enrollment profile (RemoveProfile), which ends its management and
+    removes every setting and declaration it installed; the device record stays, and device.unenrolled
+    follows its CheckOut.
 
     Args:
         tenant (str):
@@ -184,7 +187,10 @@ def sync(
     """ Send a command
 
      Accepts a command for an enrolled device. It is handed to the MDM server after the request commits;
-    its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+    its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll
+    asks the device to remove its enrollment profile (RemoveProfile), which ends its management and
+    removes every setting and declaration it installed; the device record stays, and device.unenrolled
+    follows its CheckOut.
 
     Args:
         tenant (str):
@@ -225,7 +231,10 @@ async def asyncio_detailed(
     """ Send a command
 
      Accepts a command for an enrolled device. It is handed to the MDM server after the request commits;
-    its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+    its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll
+    asks the device to remove its enrollment profile (RemoveProfile), which ends its management and
+    removes every setting and declaration it installed; the device record stays, and device.unenrolled
+    follows its CheckOut.
 
     Args:
         tenant (str):
@@ -271,7 +280,10 @@ async def asyncio(
     """ Send a command
 
      Accepts a command for an enrolled device. It is handed to the MDM server after the request commits;
-    its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+    its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll
+    asks the device to remove its enrollment profile (RemoveProfile), which ends its management and
+    removes every setting and declaration it installed; the device record stays, and device.unenrolled
+    follows its CheckOut.
 
     Args:
         tenant (str):

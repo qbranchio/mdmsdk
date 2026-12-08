@@ -36,7 +36,9 @@ class Tenant:
             external_id (str | Unset):
             holder_id (None | Unset | UUID): The tenant's credential holder; null when it uses the account's default.
             licence (Licence | Unset):
-            min_os (None | str | Unset): The iOS version its devices must reach; null when the latest for each model.
+            min_ios (None | str | Unset): The iOS and iPadOS version its iPhones and iPads must reach; null when the latest
+                for each model.
+            min_macos (None | str | Unset): The macOS version its Macs must reach; null when the latest for each model.
             role (TenantRole | Unset): The caller's role, for an admin app token only.
      """
 
@@ -47,7 +49,8 @@ class Tenant:
     external_id: str | Unset = UNSET
     holder_id: None | Unset | UUID = UNSET
     licence: Licence | Unset = UNSET
-    min_os: None | str | Unset = UNSET
+    min_ios: None | str | Unset = UNSET
+    min_macos: None | str | Unset = UNSET
     role: TenantRole | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -85,11 +88,17 @@ class Tenant:
         if not isinstance(self.licence, Unset):
             licence = self.licence.to_dict()
 
-        min_os: None | str | Unset
-        if isinstance(self.min_os, Unset):
-            min_os = UNSET
+        min_ios: None | str | Unset
+        if isinstance(self.min_ios, Unset):
+            min_ios = UNSET
         else:
-            min_os = self.min_os
+            min_ios = self.min_ios
+
+        min_macos: None | str | Unset
+        if isinstance(self.min_macos, Unset):
+            min_macos = UNSET
+        else:
+            min_macos = self.min_macos
 
         role: str | Unset = UNSET
         if not isinstance(self.role, Unset):
@@ -112,8 +121,10 @@ class Tenant:
             field_dict["holder_id"] = holder_id
         if licence is not UNSET:
             field_dict["licence"] = licence
-        if min_os is not UNSET:
-            field_dict["min_os"] = min_os
+        if min_ios is not UNSET:
+            field_dict["min_ios"] = min_ios
+        if min_macos is not UNSET:
+            field_dict["min_macos"] = min_macos
         if role is not UNSET:
             field_dict["role"] = role
 
@@ -189,14 +200,24 @@ class Tenant:
 
 
 
-        def _parse_min_os(data: object) -> None | str | Unset:
+        def _parse_min_ios(data: object) -> None | str | Unset:
             if data is None:
                 return data
             if isinstance(data, Unset):
                 return data
             return cast(None | str | Unset, data)
 
-        min_os = _parse_min_os(d.pop("min_os", UNSET))
+        min_ios = _parse_min_ios(d.pop("min_ios", UNSET))
+
+
+        def _parse_min_macos(data: object) -> None | str | Unset:
+            if data is None:
+                return data
+            if isinstance(data, Unset):
+                return data
+            return cast(None | str | Unset, data)
+
+        min_macos = _parse_min_macos(d.pop("min_macos", UNSET))
 
 
         _role = d.pop("role", UNSET)
@@ -217,7 +238,8 @@ class Tenant:
             external_id=external_id,
             holder_id=holder_id,
             licence=licence,
-            min_os=min_os,
+            min_ios=min_ios,
+            min_macos=min_macos,
             role=role,
         )
 

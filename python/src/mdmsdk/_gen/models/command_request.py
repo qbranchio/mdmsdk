@@ -27,11 +27,15 @@ class CommandRequest:
             type_ (CommandRequestType):
             message (str | Unset): DeviceLock only.
             phone_number (str | Unset): DeviceLock only.
+            pin (str | Unset): DeviceLock on a Mac: the six-digit code that unlocks it, required there and refused for an
+                iPhone or iPad. mdm keeps it only until the command is sent and never returns it; the MDM server's command log
+                keeps the command as sent, as Apple's protocol needs.
      """
 
     type_: CommandRequestType
     message: str | Unset = UNSET
     phone_number: str | Unset = UNSET
+    pin: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
 
@@ -45,6 +49,8 @@ class CommandRequest:
 
         phone_number = self.phone_number
 
+        pin = self.pin
+
 
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
@@ -55,6 +61,8 @@ class CommandRequest:
             field_dict["message"] = message
         if phone_number is not UNSET:
             field_dict["phone_number"] = phone_number
+        if pin is not UNSET:
+            field_dict["pin"] = pin
 
         return field_dict
 
@@ -72,10 +80,13 @@ class CommandRequest:
 
         phone_number = d.pop("phone_number", UNSET)
 
+        pin = d.pop("pin", UNSET)
+
         command_request = cls(
             type_=type_,
             message=message,
             phone_number=phone_number,
+            pin=pin,
         )
 
 

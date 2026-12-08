@@ -1,6 +1,6 @@
 from enum import StrEnum
 
-class CatalogKeyLevelsItem(StrEnum):
+class SupportLevelsItem(StrEnum):
     SUPERVISED = "supervised"
     UNSUPERVISED = "unsupervised"
 

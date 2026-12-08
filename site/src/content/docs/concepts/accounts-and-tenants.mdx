@@ -34,7 +34,7 @@ Members, groups, devices, and profiles belong to one tenant. Nothing crosses fro
 | `external_id` | Your own id for the tenant, unique in the account. Letters, digits, and `. _ ~ @ : -`. |
 | `name` | A display name you set. |
 | `holder_id` | The [credential holder](/mdmsdk/concepts/apple-credentials/) it uses. Null means the account's default. |
-| `min_os` | The iOS version its devices must reach. Null means the latest for each model. |
+| `min_ios`, `min_macos` | The iOS and macOS versions its devices must reach. Null means the latest for each model. |
 | `licence` | Device and people limits, how much is used, and when it ends. |
 
 ## Address a tenant by your id

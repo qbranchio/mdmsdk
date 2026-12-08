@@ -9,7 +9,6 @@ from attrs import field as _attrs_field
 from ..types import UNSET, Unset
 
 from ..models.catalog_key_format import CatalogKeyFormat
-from ..models.catalog_key_levels_item import CatalogKeyLevelsItem
 from ..models.catalog_key_type import CatalogKeyType
 from ..types import UNSET, Unset
 from typing import cast
@@ -18,6 +17,7 @@ if TYPE_CHECKING:
   from ..models.catalog_cond import CatalogCond
   from ..models.catalog_option import CatalogOption
   from ..models.catalog_range import CatalogRange
+  from ..models.platforms import Platforms
 
 
 
@@ -34,15 +34,13 @@ class CatalogKey:
             name (str):
             type_ (CatalogKeyType):
             default (Any | Unset):
-            deprecated_os (str | Unset):
             description (str | Unset):
             excludes (list[str] | Unset): Sibling keys this key cannot be set with.
             format_ (CatalogKeyFormat | Unset): Apple's subtype of a string key; the server checks values against it.
             items (CatalogKey | Unset):
             keys (list[CatalogKey] | Unset):
-            levels (list[CatalogKeyLevelsItem] | Unset):
-            min_os (str | Unset):
             options (list[CatalogOption] | Unset):
+            platforms (Platforms | Unset):
             range_ (CatalogRange | Unset):
             required (bool | Unset):
             required_when (list[CatalogCond] | Unset): The key is required while every condition holds.
@@ -55,15 +53,13 @@ class CatalogKey:
     name: str
     type_: CatalogKeyType
     default: Any | Unset = UNSET
-    deprecated_os: str | Unset = UNSET
     description: str | Unset = UNSET
     excludes: list[str] | Unset = UNSET
     format_: CatalogKeyFormat | Unset = UNSET
     items: CatalogKey | Unset = UNSET
     keys: list[CatalogKey] | Unset = UNSET
-    levels: list[CatalogKeyLevelsItem] | Unset = UNSET
-    min_os: str | Unset = UNSET
     options: list[CatalogOption] | Unset = UNSET
+    platforms: Platforms | Unset = UNSET
     range_: CatalogRange | Unset = UNSET
     required: bool | Unset = UNSET
     required_when: list[CatalogCond] | Unset = UNSET
@@ -80,13 +76,12 @@ class CatalogKey:
         from ..models.catalog_cond import CatalogCond # noqa: PLC0415
         from ..models.catalog_option import CatalogOption # noqa: PLC0415
         from ..models.catalog_range import CatalogRange # noqa: PLC0415
+        from ..models.platforms import Platforms # noqa: PLC0415
         name = self.name
 
         type_ = self.type_.value
 
         default = self.default
-
-        deprecated_os = self.deprecated_os
 
         description = self.description
 
@@ -114,17 +109,6 @@ class CatalogKey:
 
 
 
-        levels: list[str] | Unset = UNSET
-        if not isinstance(self.levels, Unset):
-            levels = []
-            for levels_item_data in self.levels:
-                levels_item = levels_item_data.value
-                levels.append(levels_item)
-
-
-
-        min_os = self.min_os
-
         options: list[dict[str, Any]] | Unset = UNSET
         if not isinstance(self.options, Unset):
             options = []
@@ -133,6 +117,10 @@ class CatalogKey:
                 options.append(options_item)
 
 
+
+        platforms: dict[str, Any] | Unset = UNSET
+        if not isinstance(self.platforms, Unset):
+            platforms = self.platforms.to_dict()
 
         range_: dict[str, Any] | Unset = UNSET
         if not isinstance(self.range_, Unset):
@@ -171,8 +159,6 @@ class CatalogKey:
         })
         if default is not UNSET:
             field_dict["default"] = default
-        if deprecated_os is not UNSET:
-            field_dict["deprecated_os"] = deprecated_os
         if description is not UNSET:
             field_dict["description"] = description
         if excludes is not UNSET:
@@ -183,12 +169,10 @@ class CatalogKey:
             field_dict["items"] = items
         if keys is not UNSET:
             field_dict["keys"] = keys
-        if levels is not UNSET:
-            field_dict["levels"] = levels
-        if min_os is not UNSET:
-            field_dict["min_os"] = min_os
         if options is not UNSET:
             field_dict["options"] = options
+        if platforms is not UNSET:
+            field_dict["platforms"] = platforms
         if range_ is not UNSET:
             field_dict["range"] = range_
         if required is not UNSET:
@@ -211,6 +195,7 @@ class CatalogKey:
         from ..models.catalog_cond import CatalogCond # noqa: PLC0415
         from ..models.catalog_option import CatalogOption # noqa: PLC0415
         from ..models.catalog_range import CatalogRange # noqa: PLC0415
+        from ..models.platforms import Platforms # noqa: PLC0415
         d = dict(src_dict)
         name = d.pop("name")
 
@@ -220,8 +205,6 @@ class CatalogKey:
 
 
         default = d.pop("default", UNSET)
-
-        deprecated_os = d.pop("deprecated_os", UNSET)
 
         description = d.pop("description", UNSET)
 
@@ -260,20 +243,6 @@ class CatalogKey:
                 keys.append(keys_item)
 
 
-        _levels = d.pop("levels", UNSET)
-        levels: list[CatalogKeyLevelsItem] | Unset = UNSET
-        if _levels is not UNSET:
-            levels = []
-            for levels_item_data in _levels:
-                levels_item = CatalogKeyLevelsItem(levels_item_data)
-
-
-
-                levels.append(levels_item)
-
-
-        min_os = d.pop("min_os", UNSET)
-
         _options = d.pop("options", UNSET)
         options: list[CatalogOption] | Unset = UNSET
         if _options is not UNSET:
@@ -284,6 +253,16 @@ class CatalogKey:
 
 
                 options.append(options_item)
+
+
+        _platforms = d.pop("platforms", UNSET)
+        platforms: Platforms | Unset
+        if isinstance(_platforms,  Unset):
+            platforms = UNSET
+        else:
+            platforms = Platforms.from_dict(_platforms)
+
+
 
 
         _range_ = d.pop("range", UNSET)
@@ -330,15 +309,13 @@ class CatalogKey:
             name=name,
             type_=type_,
             default=default,
-            deprecated_os=deprecated_os,
             description=description,
             excludes=excludes,
             format_=format_,
             items=items,
             keys=keys,
-            levels=levels,
-            min_os=min_os,
             options=options,
+            platforms=platforms,
             range_=range_,
             required=required,
             required_when=required_when,

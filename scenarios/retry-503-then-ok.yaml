@@ -6,7 +6,7 @@ responses:
     body: {type: about:blank, title: Service Unavailable, status: 503, code: auth0_unavailable, instance: "urn:request:1"}
   - status: 200
     headers: {Content-Type: application/json}
-    body: {kind: account_client, account: {id: 00000000-0000-4000-8000-000000000001, name: Acme}}
+    body: {kind: account_client, account: {id: 00000000-0000-4000-8000-000000000001, name: Acme}, organizations: []}
 expect:
   attempts: 2
-  result: {kind: account_client, account: {id: 00000000-0000-4000-8000-000000000001, name: Acme}}
+  result: {kind: account_client, account: {id: 00000000-0000-4000-8000-000000000001, name: Acme}, organizations: []}

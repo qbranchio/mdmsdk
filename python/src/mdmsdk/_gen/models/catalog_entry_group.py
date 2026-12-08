@@ -10,6 +10,8 @@ class CatalogEntryGroup(StrEnum):
     MESSAGES = "messages"
     NETWORK = "network"
     PASSCODE = "passcode"
+    SECURITY = "security"
+    SYSTEM = "system"
 
     def __str__(self) -> str:
         return str(self.value)

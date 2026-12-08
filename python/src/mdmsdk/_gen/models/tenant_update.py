@@ -26,13 +26,16 @@ class TenantUpdate:
         Attributes:
             holder_id (UUID | Unset): Moves the tenant to another credential holder of the account; enrolled devices keep
                 their push topic.
-            min_os (str | Unset): The iOS version its devices must reach (26.2); empty clears it. Without it a device is
-                behind when Apple has a newer release for its model.
+            min_ios (str | Unset): The iOS and iPadOS version its iPhones and iPads must reach (26.2); empty clears it.
+                Without it a device is behind when Apple has a newer release for its model.
+            min_macos (str | Unset): The macOS version its Macs must reach (26.2); empty clears it. Without it a Mac is
+                behind when Apple has a newer release for it.
             name (str | Unset):
      """
 
     holder_id: UUID | Unset = UNSET
-    min_os: str | Unset = UNSET
+    min_ios: str | Unset = UNSET
+    min_macos: str | Unset = UNSET
     name: str | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -45,7 +48,9 @@ class TenantUpdate:
         if not isinstance(self.holder_id, Unset):
             holder_id = str(self.holder_id)
 
-        min_os = self.min_os
+        min_ios = self.min_ios
+
+        min_macos = self.min_macos
 
         name = self.name
 
@@ -56,8 +61,10 @@ class TenantUpdate:
         })
         if holder_id is not UNSET:
             field_dict["holder_id"] = holder_id
-        if min_os is not UNSET:
-            field_dict["min_os"] = min_os
+        if min_ios is not UNSET:
+            field_dict["min_ios"] = min_ios
+        if min_macos is not UNSET:
+            field_dict["min_macos"] = min_macos
         if name is not UNSET:
             field_dict["name"] = name
 
@@ -78,13 +85,16 @@ class TenantUpdate:
 
 
 
-        min_os = d.pop("min_os", UNSET)
+        min_ios = d.pop("min_ios", UNSET)
+
+        min_macos = d.pop("min_macos", UNSET)
 
         name = d.pop("name", UNSET)
 
         tenant_update = cls(
             holder_id=holder_id,
-            min_os=min_os,
+            min_ios=min_ios,
+            min_macos=min_macos,
             name=name,
         )
 

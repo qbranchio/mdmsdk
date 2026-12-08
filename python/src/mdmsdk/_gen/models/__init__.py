@@ -15,10 +15,8 @@ from .catalog_cond import CatalogCond
 from .catalog_entry import CatalogEntry
 from .catalog_entry_group import CatalogEntryGroup
 from .catalog_entry_kind import CatalogEntryKind
-from .catalog_entry_levels_item import CatalogEntryLevelsItem
 from .catalog_key import CatalogKey
 from .catalog_key_format import CatalogKeyFormat
-from .catalog_key_levels_item import CatalogKeyLevelsItem
 from .catalog_key_type import CatalogKeyType
 from .catalog_option import CatalogOption
 from .catalog_range import CatalogRange
@@ -43,10 +41,14 @@ from .device_ddm_stage import DeviceDDMStage
 from .device_enrolled_data import DeviceEnrolledData
 from .device_enrolled_event import DeviceEnrolledEvent
 from .device_enrolled_event_type import DeviceEnrolledEventType
+from .device_file_vault import DeviceFileVault
 from .device_member_request import DeviceMemberRequest
 from .device_os_behind_data import DeviceOSBehindData
 from .device_os_behind_event import DeviceOSBehindEvent
 from .device_os_behind_event_type import DeviceOSBehindEventType
+from .device_platform_type_1 import DevicePlatformType1
+from .device_platform_type_2_type_1 import DevicePlatformType2Type1
+from .device_platform_type_3_type_1 import DevicePlatformType3Type1
 from .device_policy import DevicePolicy
 from .device_policy_applied_level_type_1 import DevicePolicyAppliedLevelType1
 from .device_policy_applied_level_type_2_type_1 import DevicePolicyAppliedLevelType2Type1
@@ -71,6 +73,7 @@ from .enrollment_link_response import EnrollmentLinkResponse
 from .enrollment_response import EnrollmentResponse
 from .field_error import FieldError
 from .get_catalog_level import GetCatalogLevel
+from .get_catalog_platform import GetCatalogPlatform
 from .group import Group
 from .group_request import GroupRequest
 from .group_update import GroupUpdate
@@ -88,10 +91,13 @@ from .item_status_status import ItemStatusStatus
 from .licence import Licence
 from .me import Me
 from .me_kind import MeKind
+from .me_organization import MeOrganization
+from .me_organization_kind import MeOrganizationKind
 from .me_role import MeRole
 from .member import Member
 from .member_request import MemberRequest
 from .member_update import MemberUpdate
+from .platforms import Platforms
 from .policy import Policy
 from .policy_item import PolicyItem
 from .policy_item_payload import PolicyItemPayload
@@ -107,6 +113,8 @@ from .query_column import QueryColumn
 from .query_column_type import QueryColumnType
 from .query_filters import QueryFilters
 from .query_filters_category_item import QueryFiltersCategoryItem
+from .query_filters_command_status_item import QueryFiltersCommandStatusItem
+from .query_filters_setting_state_item import QueryFiltersSettingStateItem
 from .query_filters_state_item import QueryFiltersStateItem
 from .query_filters_supervised_item import QueryFiltersSupervisedItem
 from .query_request import QueryRequest
@@ -115,8 +123,12 @@ from .query_request_dataset import QueryRequestDataset
 from .query_request_group_by_item import QueryRequestGroupByItem
 from .query_request_measure import QueryRequestMeasure
 from .query_result import QueryResult
+from .recovery_key import RecoveryKey
 from .source import Source
 from .source_layer import SourceLayer
+from .support import Support
+from .support_levels_item import SupportLevelsItem
+from .template import Template
 from .tenant import Tenant
 from .tenant_deleted_data import TenantDeletedData
 from .tenant_deleted_event import TenantDeletedEvent
@@ -156,10 +168,8 @@ __all__ = (
     "CatalogEntry",
     "CatalogEntryGroup",
     "CatalogEntryKind",
-    "CatalogEntryLevelsItem",
     "CatalogKey",
     "CatalogKeyFormat",
-    "CatalogKeyLevelsItem",
     "CatalogKeyType",
     "CatalogOption",
     "CatalogRange",
@@ -184,10 +194,14 @@ __all__ = (
     "DeviceEnrolledData",
     "DeviceEnrolledEvent",
     "DeviceEnrolledEventType",
+    "DeviceFileVault",
     "DeviceMemberRequest",
     "DeviceOSBehindData",
     "DeviceOSBehindEvent",
     "DeviceOSBehindEventType",
+    "DevicePlatformType1",
+    "DevicePlatformType2Type1",
+    "DevicePlatformType3Type1",
     "DevicePolicy",
     "DevicePolicyAppliedLevelType1",
     "DevicePolicyAppliedLevelType2Type1",
@@ -212,6 +226,7 @@ __all__ = (
     "EnrollmentResponse",
     "FieldError",
     "GetCatalogLevel",
+    "GetCatalogPlatform",
     "Group",
     "GroupRequest",
     "GroupUpdate",
@@ -232,7 +247,10 @@ __all__ = (
     "Member",
     "MemberRequest",
     "MemberUpdate",
+    "MeOrganization",
+    "MeOrganizationKind",
     "MeRole",
+    "Platforms",
     "Policy",
     "PolicyItem",
     "PolicyItemPayload",
@@ -248,6 +266,8 @@ __all__ = (
     "QueryColumnType",
     "QueryFilters",
     "QueryFiltersCategoryItem",
+    "QueryFiltersCommandStatusItem",
+    "QueryFiltersSettingStateItem",
     "QueryFiltersStateItem",
     "QueryFiltersSupervisedItem",
     "QueryRequest",
@@ -256,8 +276,12 @@ __all__ = (
     "QueryRequestGroupByItem",
     "QueryRequestMeasure",
     "QueryResult",
+    "RecoveryKey",
     "Source",
     "SourceLayer",
+    "Support",
+    "SupportLevelsItem",
+    "Template",
     "Tenant",
     "TenantDeletedData",
     "TenantDeletedEvent",

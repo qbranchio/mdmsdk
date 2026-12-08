@@ -27,8 +27,9 @@ class AuditEvent:
     """ 
         Attributes:
             action (str): The operation id; filter with `action`.
-            actor_display (str): A person's name (read from Auth0, else their subject), an account client's name or id,
-                "Platform" (a platform admin's name for platform admins), "CLI", or an invitee's invited name.
+            actor_display (str): A person's name (read from Auth0, else "Unknown person"), an account client's name (else
+                "Unknown API client"), "Platform" (a platform admin's name for platform admins), "CLI", or an invitee's invited
+                name.
             actor_kind (str): admin, console, account, delegated, platform_admin, cli, or invitee.
             actor_subject (str): The token's subject; filter with `actor`.
             at (datetime.datetime):
