@@ -79,7 +79,7 @@ A setting the device's level cannot take is not an error. It stays in the policy
 |---|---|
 | `os_version` | The version the device reported. |
 | `os_latest` | The newest version Apple publishes for its model. |
-| `os_behind` | True when the device is below the tenant's `min_os`, or below `os_latest` when the tenant sets none. |
+| `os_behind` | True when the device is below the tenant's `min_ios` or `min_macos`, or below `os_latest` when the tenant sets none. |
 
 A device that falls behind raises `device.os_behind`. Declarations need iOS or iPadOS 17: a device below that gets none.
 

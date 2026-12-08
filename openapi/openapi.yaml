@@ -1267,9 +1267,17 @@ paths:
         - webhooks
   /api/v1/catalog:
     get:
-      description: Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level, only entries that level can take; with os too, only those that iOS version has. Keys carry their own level and version limits.
+      description: Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform, only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those that level can take there; with os as well, only those that version has. Keys carry their own platform, level, and version limits.
       operationId: getCatalog
       parameters:
+        - description: Only entries on this platform; with level and os, only those that apply there.
+          in: query
+          name: platform
+          schema:
+            enum:
+              - ios
+              - macos
+            type: string
         - in: query
           name: level
           schema:
@@ -1379,6 +1387,56 @@ paths:
       summary: Who the caller is
       tags:
         - session
+  /api/v1/templates:
+    get:
+      description: Item lists most tenants want, to copy into a profile (createProfile with a template's items) and change. A copy never follows later edits to the template. Items a device's platform or level cannot take are left out of its policy and reported, as for any profile.
+      operationId: listTemplates
+      parameters:
+        - description: 'For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.'
+          in: header
+          name: Mdm-Actor
+          schema:
+            maxLength: 255
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Template'
+                type: array
+          description: The templates, in display order.
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The bearer token is missing or wrong.
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The caller reaches the resource but its scopes or role do not allow the operation.
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The caller is over its rate limit.
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+              style: simple
+      security:
+        - clientCredentials: []
+        - bearerAuth: []
+      summary: Built-in profile templates
+      tags:
+        - profiles
   /api/v1/tenants:
     get:
       description: 'An account client: every tenant of its account (tenants:read), oldest first. An admin app token: its organization''s tenant, with the caller''s role.'
@@ -2232,7 +2290,7 @@ paths:
       tags:
         - commands
     post:
-      description: Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+      description: Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
       operationId: createCommand
       parameters:
         - description: The tenant id, or `ext:` and the account's external id for it.
@@ -2911,6 +2969,80 @@ paths:
         - clientCredentials: []
         - bearerAuth: []
       summary: Give a device to a member
+      tags:
+        - devices
+  /api/v1/tenants/{tenant}/devices/{id}/recovery-key:
+    get:
+      description: The personal recovery key a Mac escrowed under its policy's FileVault setting, decrypted with the tenant's escrow key. Owners and admins, and account clients with devices:write; never a delegated token. Every read is in the activity log. 404 no_recovery_key until the Mac has escrowed one.
+      operationId: getRecoveryKey
+      parameters:
+        - description: The tenant id, or `ext:` and the account's external id for it.
+          in: path
+          name: tenant
+          required: true
+          schema:
+            maxLength: 260
+            minLength: 1
+            type: string
+        - in: path
+          name: id
+          required: true
+          schema:
+            format: uuid
+            type: string
+        - description: 'For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.'
+          in: header
+          name: Mdm-Actor
+          schema:
+            maxLength: 255
+            type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecoveryKey'
+          description: The recovery key.
+        "400":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The request could not be decoded or a parameter is malformed.
+        "401":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The bearer token is missing or wrong.
+        "403":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The caller reaches the resource but its scopes or role do not allow the operation.
+        "404":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The tenant, member, group, or device does not exist, was removed, or is outside the caller's reach.
+        "429":
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+          description: The caller is over its rate limit.
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+              style: simple
+      security:
+        - clientCredentials: []
+        - bearerAuth: []
+      summary: Read a Mac's FileVault recovery key
       tags:
         - devices
   /api/v1/tenants/{tenant}/devices/{id}/settings:
@@ -5438,7 +5570,7 @@ components:
           description: The operation id; filter with `action`.
           type: string
         actor_display:
-          description: A person's name (read from Auth0, else their subject), an account client's name or id, "Platform" (a platform admin's name for platform admins), "CLI", or an invitee's invited name.
+          description: A person's name (read from Auth0, else "Unknown person"), an account client's name (else "Unknown API client"), "Platform" (a platform admin's name for platform admins), "CLI", or an invitee's invited name.
           type: string
         actor_kind:
           description: admin, console, account, delegated, platform_admin, cli, or invitee.
@@ -5511,8 +5643,6 @@ components:
       type: object
     CatalogEntry:
       properties:
-        deprecated_os:
-          type: string
         description:
           type: string
         group:
@@ -5525,6 +5655,8 @@ components:
             - network
             - accounts
             - home
+            - security
+            - system
             - device
           type: string
         id:
@@ -5539,17 +5671,10 @@ components:
             - profile
             - declaration
           type: string
-        levels:
-          items:
-            enum:
-              - supervised
-              - unsupervised
-            type: string
-          type: array
-        min_os:
-          type: string
         multiple:
           type: boolean
+        platforms:
+          $ref: '#/components/schemas/Platforms'
         title:
           type: string
         type:
@@ -5561,14 +5686,12 @@ components:
         - title
         - description
         - group
-        - levels
+        - platforms
         - keys
       type: object
     CatalogKey:
       properties:
         default: {}
-        deprecated_os:
-          type: string
         description:
           type: string
         excludes:
@@ -5588,21 +5711,15 @@ components:
           items:
             $ref: '#/components/schemas/CatalogKey'
           type: array
-        levels:
-          items:
-            enum:
-              - supervised
-              - unsupervised
-            type: string
-          type: array
-        min_os:
-          type: string
         name:
           type: string
         options:
           items:
             $ref: '#/components/schemas/CatalogOption'
           type: array
+        platforms:
+          $ref: '#/components/schemas/Platforms'
+          description: 'When set, exactly the platforms that have the key; each support''s levels, when empty, are the entry''s. Absent: the key follows its entry.'
         range:
           $ref: '#/components/schemas/CatalogRange'
         required:
@@ -5784,10 +5901,15 @@ components:
           description: DeviceLock only.
           maxLength: 64
           type: string
+        pin:
+          description: 'DeviceLock on a Mac: the six-digit code that unlocks it, required there and refused for an iPhone or iPad. mdm keeps it only until the command is sent and never returns it; the MDM server''s command log keeps the command as sent, as Apple''s protocol needs.'
+          pattern: ^[0-9]{6}$
+          type: string
         type:
           enum:
             - DeviceLock
             - DeviceInformation
+            - Unenroll
           type: string
       required:
         - type
@@ -5856,6 +5978,8 @@ components:
           type:
             - "null"
             - string
+        filevault:
+          $ref: '#/components/schemas/DeviceFileVault'
         id:
           format: uuid
           type: string
@@ -5880,11 +6004,21 @@ components:
           description: Below its tenant's minimum, or below os_latest when the tenant sets none.
           type: boolean
         os_latest:
-          description: The newest iOS Apple publishes for its model, from the daily check.
+          description: The newest iOS, iPadOS, or macOS Apple publishes for it, from the daily check.
           type:
             - "null"
             - string
         os_version:
+          type:
+            - "null"
+            - string
+        platform:
+          description: ios for iPhone and iPad, macos for Mac, unsupported for a device mdm does not manage (it takes no policy). From the model its check-ins report; null until the first.
+          enum:
+            - ios
+            - macos
+            - unsupported
+            - null
           type:
             - "null"
             - string
@@ -5923,6 +6057,7 @@ components:
         - enrollment_id
         - udid
         - serial_number
+        - platform
         - model
         - os_version
         - supervised
@@ -5931,6 +6066,7 @@ components:
         - last_seen_at
         - created_at
         - policy
+        - filevault
         - settings
       type: object
     DeviceDDM:
@@ -5992,6 +6128,24 @@ components:
         - timestamp
         - data
       type: object
+    DeviceFileVault:
+      description: What a Mac whose policy holds FileVault last reported, through the SecurityInfo the controller asks for. Null before it reported, and for iPhones and iPads.
+      properties:
+        enabled:
+          type: boolean
+        recovery_key_escrowed:
+          description: Whether the Mac escrowed its personal recovery key; read it with GET .../recovery-key.
+          type: boolean
+        reported_at:
+          format: date-time
+          type: string
+      required:
+        - enabled
+        - recovery_key_escrowed
+        - reported_at
+      type:
+        - object
+        - "null"
     DeviceMemberRequest:
       properties:
         member:
@@ -6008,7 +6162,7 @@ components:
           format: uuid
           type: string
         latest_version:
-          description: The newest iOS Apple publishes for its model; null when unknown.
+          description: The newest version Apple publishes for the device; null when unknown.
           type:
             - "null"
             - string
@@ -6019,12 +6173,12 @@ components:
             - "null"
             - string
         minimum_version:
-          description: The tenant's minimum iOS version; null when it sets none.
+          description: The tenant's minimum for the device's platform; null when it sets none.
           type:
             - "null"
             - string
         os_version:
-          description: The iOS version the device runs.
+          description: The OS version the device runs.
           type: string
         tenant_external_id:
           description: The account's own id for the tenant; null when it has none.
@@ -6462,7 +6616,7 @@ components:
             - "null"
             - string
         min_os:
-          description: The iOS version the item needs, with reason requires_os.
+          description: The OS version the item needs on the device's platform, with reason requires_os.
           type:
             - "null"
             - string
@@ -6547,6 +6701,11 @@ components:
             - delegated
             - platform_admin
           type: string
+        organizations:
+          description: 'For a sign-in: the organizations the person belongs to that mdm has bound, the current one first. A switch signs in to another through Auth0. Empty for API clients and delegated tokens.'
+          items:
+            $ref: '#/components/schemas/MeOrganization'
+          type: array
         role:
           description: For tenant_admin and account_admin.
           enum:
@@ -6562,6 +6721,30 @@ components:
           $ref: '#/components/schemas/Tenant'
       required:
         - kind
+        - organizations
+      type: object
+    MeOrganization:
+      properties:
+        current:
+          type: boolean
+        kind:
+          description: tenant (the admin app), account (an account's console), or platform.
+          enum:
+            - tenant
+            - account
+            - platform
+          type: string
+        name:
+          description: The tenant's or account's name, or Platform.
+          type: string
+        org_id:
+          description: 'The Auth0 organization id: the organization parameter of a sign-in.'
+          type: string
+      required:
+        - org_id
+        - name
+        - kind
+        - current
       type: object
     Member:
       properties:
@@ -6618,6 +6801,14 @@ components:
           maxLength: 200
           minLength: 1
           type: string
+      type: object
+    Platforms:
+      properties:
+        ios:
+          $ref: '#/components/schemas/Support'
+          description: iOS and iPadOS.
+        macos:
+          $ref: '#/components/schemas/Support'
       type: object
     Policy:
       description: 'Settings: items from the catalog (GET /api/v1/catalog). Items a device''s level or OS cannot take are left out of its declarations and reported unsupported. Secret keys (marked in the catalog) are write-only: responses show {"secret": "set"}; a PUT that sends it keeps the stored value, a string replaces it, and leaving the key out clears it.'
@@ -6791,7 +6982,7 @@ components:
         - type
       type: object
     QueryFilters:
-      description: Each filter is a list the value must be in. activity takes `category` and `actor`; devices takes `state` and `supervised`.
+      description: Each filter is a list the value must be in. activity takes `category` and `actor`; devices takes `state` and `supervised`; settings takes `setting_state`; commands takes `command_status`.
       properties:
         actor:
           description: Actor subjects.
@@ -6806,6 +6997,26 @@ components:
               - commands
               - team
               - other
+            type: string
+          type: array
+        command_status:
+          items:
+            enum:
+              - pending
+              - done
+              - failed
+              - not_now
+              - cancelled
+            type: string
+          type: array
+        setting_state:
+          items:
+            enum:
+              - applied
+              - pending
+              - failed
+              - unsupported
+              - removing
             type: string
           type: array
         state:
@@ -6838,6 +7049,8 @@ components:
           enum:
             - activity
             - devices
+            - settings
+            - commands
           type: string
         filters:
           $ref: '#/components/schemas/QueryFilters'
@@ -6854,9 +7067,15 @@ components:
               - tenant
               - state
               - supervised
+              - platform
               - model
               - os_version
               - os_behind
+              - policy
+              - setting
+              - setting_state
+              - command
+              - command_status
             type: string
           maxItems: 2
           type: array
@@ -6896,6 +7115,19 @@ components:
         - columns
         - rows
       type: object
+    RecoveryKey:
+      properties:
+        recovery_key:
+          description: The personal recovery key, which unlocks the Mac's disk.
+          type: string
+        reported_at:
+          description: When the Mac last reported it.
+          format: date-time
+          type: string
+      required:
+        - recovery_key
+        - reported_at
+      type: object
     Source:
       properties:
         group_id:
@@ -6916,6 +7148,39 @@ components:
           type: string
       required:
         - layer
+      type: object
+    Support:
+      properties:
+        deprecated_os:
+          type: string
+        levels:
+          description: The enrollment levels that can take it. Always set on an entry; on a key, empty means the entry's.
+          items:
+            enum:
+              - supervised
+              - unsupervised
+            type: string
+          type: array
+        min_os:
+          type: string
+      type: object
+    Template:
+      properties:
+        id:
+          type: string
+        items:
+          items:
+            $ref: '#/components/schemas/PolicyItem'
+          type: array
+        name:
+          type: string
+        summary:
+          type: string
+      required:
+        - id
+        - name
+        - summary
+        - items
       type: object
     Tenant:
       properties:
@@ -6941,8 +7206,13 @@ components:
           type: string
         licence:
           $ref: '#/components/schemas/Licence'
-        min_os:
-          description: The iOS version its devices must reach; null when the latest for each model.
+        min_ios:
+          description: The iOS and iPadOS version its iPhones and iPads must reach; null when the latest for each model.
+          type:
+            - "null"
+            - string
+        min_macos:
+          description: The macOS version its Macs must reach; null when the latest for each model.
           type:
             - "null"
             - string
@@ -7048,8 +7318,12 @@ components:
           description: Moves the tenant to another credential holder of the account; enrolled devices keep their push topic.
           format: uuid
           type: string
-        min_os:
-          description: The iOS version its devices must reach (26.2); empty clears it. Without it a device is behind when Apple has a newer release for its model.
+        min_ios:
+          description: The iOS and iPadOS version its iPhones and iPads must reach (26.2); empty clears it. Without it a device is behind when Apple has a newer release for its model.
+          maxLength: 20
+          type: string
+        min_macos:
+          description: The macOS version its Macs must reach (26.2); empty clears it. Without it a Mac is behind when Apple has a newer release for it.
           maxLength: 20
           type: string
         name:

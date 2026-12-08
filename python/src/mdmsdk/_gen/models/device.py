@@ -8,12 +8,16 @@ from attrs import field as _attrs_field
 
 from ..types import UNSET, Unset
 
+from ..models.device_platform_type_1 import DevicePlatformType1
+from ..models.device_platform_type_2_type_1 import DevicePlatformType2Type1
+from ..models.device_platform_type_3_type_1 import DevicePlatformType3Type1
 from ..models.device_status import DeviceStatus
 from typing import cast
 from uuid import UUID
 import datetime
 
 if TYPE_CHECKING:
+  from ..models.device_file_vault import DeviceFileVault
   from ..models.device_policy import DevicePolicy
   from ..models.item_status import ItemStatus
 
@@ -31,14 +35,18 @@ class Device:
         Attributes:
             created_at (datetime.datetime):
             enrollment_id (None | str): The enrollment ID bound to this device.
+            filevault (DeviceFileVault | None):
             id (UUID):
             last_seen_at (datetime.datetime | None):
             member_id (None | UUID): The member who owns the device. Null when it is the tenant's.
             model (None | str):
             name (str):
             os_behind (bool): Below its tenant's minimum, or below os_latest when the tenant sets none.
-            os_latest (None | str): The newest iOS Apple publishes for its model, from the daily check.
+            os_latest (None | str): The newest iOS, iPadOS, or macOS Apple publishes for it, from the daily check.
             os_version (None | str):
+            platform (DevicePlatformType1 | DevicePlatformType2Type1 | DevicePlatformType3Type1 | None): ios for iPhone and
+                iPad, macos for Mac, unsupported for a device mdm does not manage (it takes no policy). From the model its
+                check-ins report; null until the first.
             policy (DevicePolicy | None):
             serial_number (None | str):
             settings (list[ItemStatus]): One status per policy item, in policy order. Empty without a policy.
@@ -50,6 +58,7 @@ class Device:
 
     created_at: datetime.datetime
     enrollment_id: None | str
+    filevault: DeviceFileVault | None
     id: UUID
     last_seen_at: datetime.datetime | None
     member_id: None | UUID
@@ -58,6 +67,7 @@ class Device:
     os_behind: bool
     os_latest: None | str
     os_version: None | str
+    platform: DevicePlatformType1 | DevicePlatformType2Type1 | DevicePlatformType3Type1 | None
     policy: DevicePolicy | None
     serial_number: None | str
     settings: list[ItemStatus]
@@ -71,12 +81,19 @@ class Device:
 
 
     def to_dict(self) -> dict[str, Any]:
+        from ..models.device_file_vault import DeviceFileVault # noqa: PLC0415
         from ..models.device_policy import DevicePolicy # noqa: PLC0415
         from ..models.item_status import ItemStatus # noqa: PLC0415
         created_at = self.created_at.isoformat()
 
         enrollment_id: None | str
         enrollment_id = self.enrollment_id
+
+        filevault: dict[str, Any] | None
+        if isinstance(self.filevault, DeviceFileVault):
+            filevault = self.filevault.to_dict()
+        else:
+            filevault = self.filevault
 
         id = str(self.id)
 
@@ -104,6 +121,16 @@ class Device:
 
         os_version: None | str
         os_version = self.os_version
+
+        platform: None | str
+        if isinstance(self.platform, DevicePlatformType1):
+            platform = self.platform.value
+        elif isinstance(self.platform, DevicePlatformType2Type1):
+            platform = self.platform.value
+        elif isinstance(self.platform, DevicePlatformType3Type1):
+            platform = self.platform.value
+        else:
+            platform = self.platform
 
         policy: dict[str, Any] | None
         if isinstance(self.policy, DevicePolicy):
@@ -135,6 +162,7 @@ class Device:
         field_dict.update({
             "created_at": created_at,
             "enrollment_id": enrollment_id,
+            "filevault": filevault,
             "id": id,
             "last_seen_at": last_seen_at,
             "member_id": member_id,
@@ -143,6 +171,7 @@ class Device:
             "os_behind": os_behind,
             "os_latest": os_latest,
             "os_version": os_version,
+            "platform": platform,
             "policy": policy,
             "serial_number": serial_number,
             "settings": settings,
@@ -157,6 +186,7 @@ class Device:
 
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
+        from ..models.device_file_vault import DeviceFileVault # noqa: PLC0415
         from ..models.device_policy import DevicePolicy # noqa: PLC0415
         from ..models.item_status import ItemStatus # noqa: PLC0415
         d = dict(src_dict)
@@ -171,6 +201,24 @@ class Device:
             return cast(None | str, data)
 
         enrollment_id = _parse_enrollment_id(d.pop("enrollment_id"))
+
+
+        def _parse_filevault(data: object) -> DeviceFileVault | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, dict):
+                    raise TypeError()
+                filevault_type_0 = DeviceFileVault.from_dict(data)
+
+
+
+                return filevault_type_0
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(DeviceFileVault | None, data)
+
+        filevault = _parse_filevault(d.pop("filevault"))
 
 
         id = UUID(d.pop("id"))
@@ -242,6 +290,44 @@ class Device:
         os_version = _parse_os_version(d.pop("os_version"))
 
 
+        def _parse_platform(data: object) -> DevicePlatformType1 | DevicePlatformType2Type1 | DevicePlatformType3Type1 | None:
+            if data is None:
+                return data
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                platform_type_1 = DevicePlatformType1(data)
+
+
+
+                return platform_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                platform_type_2_type_1 = DevicePlatformType2Type1(data)
+
+
+
+                return platform_type_2_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            try:
+                if not isinstance(data, str):
+                    raise TypeError()
+                platform_type_3_type_1 = DevicePlatformType3Type1(data)
+
+
+
+                return platform_type_3_type_1
+            except (TypeError, ValueError, AttributeError, KeyError):
+                pass
+            return cast(DevicePlatformType1 | DevicePlatformType2Type1 | DevicePlatformType3Type1 | None, data)
+
+        platform = _parse_platform(d.pop("platform"))
+
+
         def _parse_policy(data: object) -> DevicePolicy | None:
             if data is None:
                 return data
@@ -302,6 +388,7 @@ class Device:
         device = cls(
             created_at=created_at,
             enrollment_id=enrollment_id,
+            filevault=filevault,
             id=id,
             last_seen_at=last_seen_at,
             member_id=member_id,
@@ -310,6 +397,7 @@ class Device:
             os_behind=os_behind,
             os_latest=os_latest,
             os_version=os_version,
+            platform=platform,
             policy=policy,
             serial_number=serial_number,
             settings=settings,

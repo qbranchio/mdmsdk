@@ -436,6 +436,18 @@ func (s *ProfilesService) Get(ctx context.Context, tenant string, profile openap
 	return nil, decodeError(resp.HTTPResponse, resp.Body)
 }
 
+// GetRecoveryKey: Read a Mac's FileVault recovery key (getRecoveryKey).
+func (s *DevicesService) GetRecoveryKey(ctx context.Context, tenant string, id openapi_types.UUID) (*api.RecoveryKey, error) {
+	resp, err := s.c.low.GetRecoveryKeyWithResponse(withOp(ctx, opInfo{id: "getRecoveryKey", idempotent: false, retryTransport: false, read: false}), tenant, id, &api.GetRecoveryKeyParams{})
+	if err != nil {
+		return nil, err
+	}
+	if resp.JSON200 != nil {
+		return resp.JSON200, nil
+	}
+	return nil, decodeError(resp.HTTPResponse, resp.Body)
+}
+
 // Get: Get a tenant (getTenant).
 func (s *TenantsService) Get(ctx context.Context, tenant string) (*api.Tenant, error) {
 	resp, err := s.c.low.GetTenantWithResponse(withOp(ctx, opInfo{id: "getTenant", idempotent: false, retryTransport: false, read: false}), tenant, &api.GetTenantParams{})
@@ -609,6 +621,26 @@ func (s *ProfilesService) List(ctx context.Context, tenant string) iter.Seq2[api
 		}
 		if err != nil {
 			var zero api.Profile
+			yield(zero, err)
+			return
+		}
+		for _, v := range *resp.JSON200 {
+			if !yield(v, nil) {
+				return
+			}
+		}
+	}
+}
+
+// ListTemplates: Built-in profile templates (listTemplates).
+func (s *ProfilesService) ListTemplates(ctx context.Context) iter.Seq2[api.Template, error] {
+	return func(yield func(api.Template, error) bool) {
+		resp, err := s.c.low.ListTemplatesWithResponse(withOp(ctx, opInfo{id: "listTemplates", idempotent: false, retryTransport: false, read: false}), &api.ListTemplatesParams{})
+		if err == nil && resp.JSON200 == nil {
+			err = decodeError(resp.HTTPResponse, resp.Body)
+		}
+		if err != nil {
+			var zero api.Template
 			yield(zero, err)
 			return
 		}

@@ -10,12 +10,12 @@ from ..types import UNSET, Unset
 
 from ..models.catalog_entry_group import CatalogEntryGroup
 from ..models.catalog_entry_kind import CatalogEntryKind
-from ..models.catalog_entry_levels_item import CatalogEntryLevelsItem
 from ..types import UNSET, Unset
 from typing import cast
 
 if TYPE_CHECKING:
   from ..models.catalog_key import CatalogKey
+  from ..models.platforms import Platforms
 
 
 
@@ -34,11 +34,9 @@ class CatalogEntry:
             id (str):
             keys (list[CatalogKey]):
             kind (CatalogEntryKind):
-            levels (list[CatalogEntryLevelsItem]):
+            platforms (Platforms):
             title (str):
             type_ (str):
-            deprecated_os (str | Unset):
-            min_os (str | Unset):
             multiple (bool | Unset):
      """
 
@@ -47,11 +45,9 @@ class CatalogEntry:
     id: str
     keys: list[CatalogKey]
     kind: CatalogEntryKind
-    levels: list[CatalogEntryLevelsItem]
+    platforms: Platforms
     title: str
     type_: str
-    deprecated_os: str | Unset = UNSET
-    min_os: str | Unset = UNSET
     multiple: bool | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
@@ -61,6 +57,7 @@ class CatalogEntry:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.catalog_key import CatalogKey # noqa: PLC0415
+        from ..models.platforms import Platforms # noqa: PLC0415
         description = self.description
 
         group = self.group.value
@@ -76,20 +73,11 @@ class CatalogEntry:
 
         kind = self.kind.value
 
-        levels = []
-        for levels_item_data in self.levels:
-            levels_item = levels_item_data.value
-            levels.append(levels_item)
-
-
+        platforms = self.platforms.to_dict()
 
         title = self.title
 
         type_ = self.type_
-
-        deprecated_os = self.deprecated_os
-
-        min_os = self.min_os
 
         multiple = self.multiple
 
@@ -102,14 +90,10 @@ class CatalogEntry:
             "id": id,
             "keys": keys,
             "kind": kind,
-            "levels": levels,
+            "platforms": platforms,
             "title": title,
             "type": type_,
         })
-        if deprecated_os is not UNSET:
-            field_dict["deprecated_os"] = deprecated_os
-        if min_os is not UNSET:
-            field_dict["min_os"] = min_os
         if multiple is not UNSET:
             field_dict["multiple"] = multiple
 
@@ -120,6 +104,7 @@ class CatalogEntry:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.catalog_key import CatalogKey # noqa: PLC0415
+        from ..models.platforms import Platforms # noqa: PLC0415
         d = dict(src_dict)
         description = d.pop("description")
 
@@ -145,23 +130,14 @@ class CatalogEntry:
 
 
 
-        levels = []
-        _levels = d.pop("levels")
-        for levels_item_data in (_levels):
-            levels_item = CatalogEntryLevelsItem(levels_item_data)
+        platforms = Platforms.from_dict(d.pop("platforms"))
 
 
-
-            levels.append(levels_item)
 
 
         title = d.pop("title")
 
         type_ = d.pop("type")
-
-        deprecated_os = d.pop("deprecated_os", UNSET)
-
-        min_os = d.pop("min_os", UNSET)
 
         multiple = d.pop("multiple", UNSET)
 
@@ -171,11 +147,9 @@ class CatalogEntry:
             id=id,
             keys=keys,
             kind=kind,
-            levels=levels,
+            platforms=platforms,
             title=title,
             type_=type_,
-            deprecated_os=deprecated_os,
-            min_os=min_os,
             multiple=multiple,
         )
 

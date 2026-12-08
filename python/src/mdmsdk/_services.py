@@ -93,13 +93,13 @@ class CatalogService:
     def __init__(self, client: Any) -> None:
         self._c = client
 
-    def get(self, *, level: GetCatalogLevel | Unset = UNSET, os: str | Unset = UNSET) -> CatalogResponse:
+    def get(self, *, platform: GetCatalogPlatform | Unset = UNSET, level: GetCatalogLevel | Unset = UNSET, os: str | Unset = UNSET) -> CatalogResponse:
         """Settings a device can take (getCatalog)."""
-        return call(self._c, "._gen.api.catalog.get_catalog", OpInfo("getCatalog", idempotent=False, retry_transport=False, read=False), {'level': level, 'os': os})
+        return call(self._c, "._gen.api.catalog.get_catalog", OpInfo("getCatalog", idempotent=False, retry_transport=False, read=False), {'platform': platform, 'level': level, 'os': os})
 
-    async def get_async(self, *, level: GetCatalogLevel | Unset = UNSET, os: str | Unset = UNSET) -> CatalogResponse:
+    async def get_async(self, *, platform: GetCatalogPlatform | Unset = UNSET, level: GetCatalogLevel | Unset = UNSET, os: str | Unset = UNSET) -> CatalogResponse:
         """Settings a device can take (getCatalog), async."""
-        return await call_async(self._c, "._gen.api.catalog.get_catalog", OpInfo("getCatalog", idempotent=False, retry_transport=False, read=False), {'level': level, 'os': os})
+        return await call_async(self._c, "._gen.api.catalog.get_catalog", OpInfo("getCatalog", idempotent=False, retry_transport=False, read=False), {'platform': platform, 'level': level, 'os': os})
 
 
 class CommandsService:
@@ -195,6 +195,14 @@ class DevicesService:
     async def effective_policy_async(self, tenant: str, id: uuid.UUID) -> EffectivePolicy:
         """Get the device's effective policy with provenance (getEffectivePolicy), async."""
         return await call_async(self._c, "._gen.api.policy.get_effective_policy", OpInfo("getEffectivePolicy", idempotent=False, retry_transport=False, read=False), {'tenant': tenant, 'id': id})
+
+    def get_recovery_key(self, tenant: str, id: uuid.UUID) -> RecoveryKey:
+        """Read a Mac's FileVault recovery key (getRecoveryKey)."""
+        return call(self._c, "._gen.api.devices.get_recovery_key", OpInfo("getRecoveryKey", idempotent=False, retry_transport=False, read=False), {'tenant': tenant, 'id': id})
+
+    async def get_recovery_key_async(self, tenant: str, id: uuid.UUID) -> RecoveryKey:
+        """Read a Mac's FileVault recovery key (getRecoveryKey), async."""
+        return await call_async(self._c, "._gen.api.devices.get_recovery_key", OpInfo("getRecoveryKey", idempotent=False, retry_transport=False, read=False), {'tenant': tenant, 'id': id})
 
     def list(self, tenant: str, *, member: str | Unset = UNSET) -> Iterator[Device]:
         """List devices (listDevices)."""
@@ -483,6 +491,15 @@ class ProfilesService:
     async def list_async(self, tenant: str) -> AsyncIterator[Profile]:
         """List profiles (listProfiles), async."""
         for item in await call_async(self._c, "._gen.api.profiles.list_profiles", OpInfo("listProfiles", idempotent=False, retry_transport=False, read=False), {'tenant': tenant}):
+            yield item
+
+    def list_templates(self) -> Iterator[Template]:
+        """Built-in profile templates (listTemplates)."""
+        yield from call(self._c, "._gen.api.profiles.list_templates", OpInfo("listTemplates", idempotent=False, retry_transport=False, read=False), {})
+
+    async def list_templates_async(self) -> AsyncIterator[Template]:
+        """Built-in profile templates (listTemplates), async."""
+        for item in await call_async(self._c, "._gen.api.profiles.list_templates", OpInfo("listTemplates", idempotent=False, retry_transport=False, read=False), {}):
             yield item
 
     def update(self, tenant: str, profile: uuid.UUID, body: ProfileRequest) -> Profile:

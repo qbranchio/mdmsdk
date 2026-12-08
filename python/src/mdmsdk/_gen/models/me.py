@@ -16,6 +16,7 @@ import datetime
 
 if TYPE_CHECKING:
   from ..models.account_ref import AccountRef
+  from ..models.me_organization import MeOrganization
   from ..models.tenant import Tenant
 
 
@@ -31,6 +32,8 @@ class Me:
     """ 
         Attributes:
             kind (MeKind):
+            organizations (list[MeOrganization]): For a sign-in: the organizations the person belongs to that mdm has bound,
+                the current one first. A switch signs in to another through Auth0. Empty for API clients and delegated tokens.
             account (AccountRef | Unset):
             role (MeRole | Unset): For tenant_admin and account_admin.
             signed_in_at (datetime.datetime | Unset): For platform_admin, when the second-factor sign-in happened.
@@ -38,6 +41,7 @@ class Me:
      """
 
     kind: MeKind
+    organizations: list[MeOrganization]
     account: AccountRef | Unset = UNSET
     role: MeRole | Unset = UNSET
     signed_in_at: datetime.datetime | Unset = UNSET
@@ -50,8 +54,16 @@ class Me:
 
     def to_dict(self) -> dict[str, Any]:
         from ..models.account_ref import AccountRef # noqa: PLC0415
+        from ..models.me_organization import MeOrganization # noqa: PLC0415
         from ..models.tenant import Tenant # noqa: PLC0415
         kind = self.kind.value
+
+        organizations = []
+        for organizations_item_data in self.organizations:
+            organizations_item = organizations_item_data.to_dict()
+            organizations.append(organizations_item)
+
+
 
         account: dict[str, Any] | Unset = UNSET
         if not isinstance(self.account, Unset):
@@ -75,6 +87,7 @@ class Me:
         field_dict.update(self.additional_properties)
         field_dict.update({
             "kind": kind,
+            "organizations": organizations,
         })
         if account is not UNSET:
             field_dict["account"] = account
@@ -92,11 +105,22 @@ class Me:
     @classmethod
     def from_dict(cls: type[T], src_dict: Mapping[str, Any]) -> T:
         from ..models.account_ref import AccountRef # noqa: PLC0415
+        from ..models.me_organization import MeOrganization # noqa: PLC0415
         from ..models.tenant import Tenant # noqa: PLC0415
         d = dict(src_dict)
         kind = MeKind(d.pop("kind"))
 
 
+
+
+        organizations = []
+        _organizations = d.pop("organizations")
+        for organizations_item_data in (_organizations):
+            organizations_item = MeOrganization.from_dict(organizations_item_data)
+
+
+
+            organizations.append(organizations_item)
 
 
         _account = d.pop("account", UNSET)
@@ -141,6 +165,7 @@ class Me:
 
         me = cls(
             kind=kind,
+            organizations=organizations,
             account=account,
             role=role,
             signed_in_at=signed_in_at,

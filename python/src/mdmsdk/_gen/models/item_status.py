@@ -29,7 +29,7 @@ class ItemStatus:
         Attributes:
             id (str):
             key (None | str):
-            min_os (None | str): The iOS version the item needs, with reason requires_os.
+            min_os (None | str): The OS version the item needs on the device's platform, with reason requires_os.
             reason (ItemStatusReasonType1 | ItemStatusReasonType2Type1 | ItemStatusReasonType3Type1 | None): Set when status
                 is unsupported.
             ref (str): The item's id, or id#key for an item added more than once.

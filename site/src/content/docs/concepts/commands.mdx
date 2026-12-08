@@ -12,6 +12,7 @@ A **command** asks one enrolled device to do something now. Sending one is async
 |---|---|---|
 | `DeviceLock` | Locks the device. | `message` and `phone_number`, shown on the Lock Screen. |
 | `DeviceInformation` | Asks the device for its model, OS version, and level. | none |
+| `Unenroll` | Removes the device's enrollment profile, and with it every profile and setting mdm installed. The device checks out once (`device.unenrolled`); a lost checkout is not retried, so watch for the device going quiet. | none |
 
 ## Lifecycle
 

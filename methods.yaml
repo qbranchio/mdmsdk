@@ -39,6 +39,7 @@ reissueEnrollmentProfile: {service: devices, method: reissueEnrollmentProfile}
 createEnrollmentLink: {service: devices, method: createEnrollmentLink}
 getDeviceDDM: {service: devices, method: getDDM}
 getEffectivePolicy: {service: devices, method: effectivePolicy}
+getRecoveryKey: {service: devices, method: getRecoveryKey}
 
 getDeviceSettings: {service: settings, method: get}
 putDeviceSettings: {service: settings, method: put}
@@ -49,6 +50,7 @@ createProfile: {service: profiles, method: create}
 getProfile: {service: profiles, method: get}
 updateProfile: {service: profiles, method: update}
 deleteProfile: {service: profiles, method: delete}
+listTemplates: {service: profiles, method: listTemplates}
 
 listAssignments: {service: assignments, method: list}
 createAssignment: {service: assignments, method: create}

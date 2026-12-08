@@ -113,6 +113,8 @@ const (
 	CatalogEntryGroupMessages CatalogEntryGroup = "messages"
 	CatalogEntryGroupNetwork  CatalogEntryGroup = "network"
 	CatalogEntryGroupPasscode CatalogEntryGroup = "passcode"
+	CatalogEntryGroupSecurity CatalogEntryGroup = "security"
+	CatalogEntryGroupSystem   CatalogEntryGroup = "system"
 )
 
 // Valid indicates whether the value is a known member of the CatalogEntryGroup enum.
@@ -135,6 +137,10 @@ func (e CatalogEntryGroup) Valid() bool {
 	case CatalogEntryGroupNetwork:
 		return true
 	case CatalogEntryGroupPasscode:
+		return true
+	case CatalogEntryGroupSecurity:
+		return true
+	case CatalogEntryGroupSystem:
 		return true
 	default:
 		return false
@@ -162,24 +168,6 @@ func (e CatalogEntryKind) Valid() bool {
 	}
 }
 
-// Defines values for CatalogEntryLevels.
-const (
-	CatalogEntryLevelsSupervised   CatalogEntryLevels = "supervised"
-	CatalogEntryLevelsUnsupervised CatalogEntryLevels = "unsupervised"
-)
-
-// Valid indicates whether the value is a known member of the CatalogEntryLevels enum.
-func (e CatalogEntryLevels) Valid() bool {
-	switch e {
-	case CatalogEntryLevelsSupervised:
-		return true
-	case CatalogEntryLevelsUnsupervised:
-		return true
-	default:
-		return false
-	}
-}
-
 // Defines values for CatalogKeyFormat.
 const (
 	CatalogKeyFormatHostname CatalogKeyFormat = "hostname"
@@ -192,24 +180,6 @@ func (e CatalogKeyFormat) Valid() bool {
 	case CatalogKeyFormatHostname:
 		return true
 	case CatalogKeyFormatUrl:
-		return true
-	default:
-		return false
-	}
-}
-
-// Defines values for CatalogKeyLevels.
-const (
-	CatalogKeyLevelsSupervised   CatalogKeyLevels = "supervised"
-	CatalogKeyLevelsUnsupervised CatalogKeyLevels = "unsupervised"
-)
-
-// Valid indicates whether the value is a known member of the CatalogKeyLevels enum.
-func (e CatalogKeyLevels) Valid() bool {
-	switch e {
-	case CatalogKeyLevelsSupervised:
-		return true
-	case CatalogKeyLevelsUnsupervised:
 		return true
 	default:
 		return false
@@ -328,6 +298,7 @@ func (e CommandCompletedEventType) Valid() bool {
 const (
 	CommandRequestTypeDeviceInformation CommandRequestType = "DeviceInformation"
 	CommandRequestTypeDeviceLock        CommandRequestType = "DeviceLock"
+	CommandRequestTypeUnenroll          CommandRequestType = "Unenroll"
 )
 
 // Valid indicates whether the value is a known member of the CommandRequestType enum.
@@ -336,6 +307,32 @@ func (e CommandRequestType) Valid() bool {
 	case CommandRequestTypeDeviceInformation:
 		return true
 	case CommandRequestTypeDeviceLock:
+		return true
+	case CommandRequestTypeUnenroll:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for DevicePlatform.
+const (
+	DevicePlatformIos         DevicePlatform = "ios"
+	DevicePlatformLessThannil DevicePlatform = "<nil>"
+	DevicePlatformMacos       DevicePlatform = "macos"
+	DevicePlatformUnsupported DevicePlatform = "unsupported"
+)
+
+// Valid indicates whether the value is a known member of the DevicePlatform enum.
+func (e DevicePlatform) Valid() bool {
+	switch e {
+	case DevicePlatformIos:
+		return true
+	case DevicePlatformLessThannil:
+		return true
+	case DevicePlatformMacos:
+		return true
+	case DevicePlatformUnsupported:
 		return true
 	default:
 		return false
@@ -660,6 +657,27 @@ func (e MeRole) Valid() bool {
 	}
 }
 
+// Defines values for MeOrganizationKind.
+const (
+	MeOrganizationKindAccount  MeOrganizationKind = "account"
+	MeOrganizationKindPlatform MeOrganizationKind = "platform"
+	MeOrganizationKindTenant   MeOrganizationKind = "tenant"
+)
+
+// Valid indicates whether the value is a known member of the MeOrganizationKind enum.
+func (e MeOrganizationKind) Valid() bool {
+	switch e {
+	case MeOrganizationKindAccount:
+		return true
+	case MeOrganizationKindPlatform:
+		return true
+	case MeOrganizationKindTenant:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PushCertificateExpiringEventType.
 const (
 	PushCertificateExpiringEventTypePushCertificateExpiring PushCertificateExpiringEventType = "push_certificate.expiring"
@@ -717,6 +735,60 @@ func (e QueryFiltersCategory) Valid() bool {
 	case QueryFiltersCategorySettings:
 		return true
 	case QueryFiltersCategoryTeam:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QueryFiltersCommandStatus.
+const (
+	QueryFiltersCommandStatusCancelled QueryFiltersCommandStatus = "cancelled"
+	QueryFiltersCommandStatusDone      QueryFiltersCommandStatus = "done"
+	QueryFiltersCommandStatusFailed    QueryFiltersCommandStatus = "failed"
+	QueryFiltersCommandStatusNotNow    QueryFiltersCommandStatus = "not_now"
+	QueryFiltersCommandStatusPending   QueryFiltersCommandStatus = "pending"
+)
+
+// Valid indicates whether the value is a known member of the QueryFiltersCommandStatus enum.
+func (e QueryFiltersCommandStatus) Valid() bool {
+	switch e {
+	case QueryFiltersCommandStatusCancelled:
+		return true
+	case QueryFiltersCommandStatusDone:
+		return true
+	case QueryFiltersCommandStatusFailed:
+		return true
+	case QueryFiltersCommandStatusNotNow:
+		return true
+	case QueryFiltersCommandStatusPending:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for QueryFiltersSettingState.
+const (
+	QueryFiltersSettingStateApplied     QueryFiltersSettingState = "applied"
+	QueryFiltersSettingStateFailed      QueryFiltersSettingState = "failed"
+	QueryFiltersSettingStatePending     QueryFiltersSettingState = "pending"
+	QueryFiltersSettingStateRemoving    QueryFiltersSettingState = "removing"
+	QueryFiltersSettingStateUnsupported QueryFiltersSettingState = "unsupported"
+)
+
+// Valid indicates whether the value is a known member of the QueryFiltersSettingState enum.
+func (e QueryFiltersSettingState) Valid() bool {
+	switch e {
+	case QueryFiltersSettingStateApplied:
+		return true
+	case QueryFiltersSettingStateFailed:
+		return true
+	case QueryFiltersSettingStatePending:
+		return true
+	case QueryFiltersSettingStateRemoving:
+		return true
+	case QueryFiltersSettingStateUnsupported:
 		return true
 	default:
 		return false
@@ -789,7 +861,9 @@ func (e QueryRequestBucket) Valid() bool {
 // Defines values for QueryRequestDataset.
 const (
 	QueryRequestDatasetActivity QueryRequestDataset = "activity"
+	QueryRequestDatasetCommands QueryRequestDataset = "commands"
 	QueryRequestDatasetDevices  QueryRequestDataset = "devices"
+	QueryRequestDatasetSettings QueryRequestDataset = "settings"
 )
 
 // Valid indicates whether the value is a known member of the QueryRequestDataset enum.
@@ -797,7 +871,11 @@ func (e QueryRequestDataset) Valid() bool {
 	switch e {
 	case QueryRequestDatasetActivity:
 		return true
+	case QueryRequestDatasetCommands:
+		return true
 	case QueryRequestDatasetDevices:
+		return true
+	case QueryRequestDatasetSettings:
 		return true
 	default:
 		return false
@@ -806,15 +884,21 @@ func (e QueryRequestDataset) Valid() bool {
 
 // Defines values for QueryRequestGroupBy.
 const (
-	QueryRequestGroupByActor      QueryRequestGroupBy = "actor"
-	QueryRequestGroupByCategory   QueryRequestGroupBy = "category"
-	QueryRequestGroupByModel      QueryRequestGroupBy = "model"
-	QueryRequestGroupByOsBehind   QueryRequestGroupBy = "os_behind"
-	QueryRequestGroupByOsVersion  QueryRequestGroupBy = "os_version"
-	QueryRequestGroupByState      QueryRequestGroupBy = "state"
-	QueryRequestGroupBySupervised QueryRequestGroupBy = "supervised"
-	QueryRequestGroupByTenant     QueryRequestGroupBy = "tenant"
-	QueryRequestGroupByTime       QueryRequestGroupBy = "time"
+	QueryRequestGroupByActor         QueryRequestGroupBy = "actor"
+	QueryRequestGroupByCategory      QueryRequestGroupBy = "category"
+	QueryRequestGroupByCommand       QueryRequestGroupBy = "command"
+	QueryRequestGroupByCommandStatus QueryRequestGroupBy = "command_status"
+	QueryRequestGroupByModel         QueryRequestGroupBy = "model"
+	QueryRequestGroupByOsBehind      QueryRequestGroupBy = "os_behind"
+	QueryRequestGroupByOsVersion     QueryRequestGroupBy = "os_version"
+	QueryRequestGroupByPlatform      QueryRequestGroupBy = "platform"
+	QueryRequestGroupByPolicy        QueryRequestGroupBy = "policy"
+	QueryRequestGroupBySetting       QueryRequestGroupBy = "setting"
+	QueryRequestGroupBySettingState  QueryRequestGroupBy = "setting_state"
+	QueryRequestGroupByState         QueryRequestGroupBy = "state"
+	QueryRequestGroupBySupervised    QueryRequestGroupBy = "supervised"
+	QueryRequestGroupByTenant        QueryRequestGroupBy = "tenant"
+	QueryRequestGroupByTime          QueryRequestGroupBy = "time"
 )
 
 // Valid indicates whether the value is a known member of the QueryRequestGroupBy enum.
@@ -824,11 +908,23 @@ func (e QueryRequestGroupBy) Valid() bool {
 		return true
 	case QueryRequestGroupByCategory:
 		return true
+	case QueryRequestGroupByCommand:
+		return true
+	case QueryRequestGroupByCommandStatus:
+		return true
 	case QueryRequestGroupByModel:
 		return true
 	case QueryRequestGroupByOsBehind:
 		return true
 	case QueryRequestGroupByOsVersion:
+		return true
+	case QueryRequestGroupByPlatform:
+		return true
+	case QueryRequestGroupByPolicy:
+		return true
+	case QueryRequestGroupBySetting:
+		return true
+	case QueryRequestGroupBySettingState:
 		return true
 	case QueryRequestGroupByState:
 		return true
@@ -879,6 +975,24 @@ func (e SourceLayer) Valid() bool {
 	case SourceLayerSettings:
 		return true
 	case SourceLayerTenant:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SupportLevels.
+const (
+	SupportLevelsSupervised   SupportLevels = "supervised"
+	SupportLevelsUnsupervised SupportLevels = "unsupervised"
+)
+
+// Valid indicates whether the value is a known member of the SupportLevels enum.
+func (e SupportLevels) Valid() bool {
+	switch e {
+	case SupportLevelsSupervised:
+		return true
+	case SupportLevelsUnsupervised:
 		return true
 	default:
 		return false
@@ -1074,6 +1188,24 @@ func (e WebhookUpdateEvents) Valid() bool {
 	}
 }
 
+// Defines values for GetCatalogParamsPlatform.
+const (
+	GetCatalogParamsPlatformIos   GetCatalogParamsPlatform = "ios"
+	GetCatalogParamsPlatformMacos GetCatalogParamsPlatform = "macos"
+)
+
+// Valid indicates whether the value is a known member of the GetCatalogParamsPlatform enum.
+func (e GetCatalogParamsPlatform) Valid() bool {
+	switch e {
+	case GetCatalogParamsPlatformIos:
+		return true
+	case GetCatalogParamsPlatformMacos:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetCatalogParamsLevel.
 const (
 	GetCatalogParamsLevelSupervised   GetCatalogParamsLevel = "supervised"
@@ -1156,7 +1288,7 @@ type AuditEvent struct {
 	// Action The operation id; filter with `action`.
 	Action string `json:"action"`
 
-	// ActorDisplay A person's name (read from Auth0, else their subject), an account client's name or id, "Platform" (a platform admin's name for platform admins), "CLI", or an invitee's invited name.
+	// ActorDisplay A person's name (read from Auth0, else "Unknown person"), an account client's name (else "Unknown API client"), "Platform" (a platform admin's name for platform admins), "CLI", or an invitee's invited name.
 	ActorDisplay string `json:"actor_display"`
 
 	// ActorKind admin, console, account, delegated, platform_admin, cli, or invitee.
@@ -1198,17 +1330,15 @@ type CatalogCond struct {
 
 // CatalogEntry defines model for CatalogEntry.
 type CatalogEntry struct {
-	DeprecatedOs *string              `json:"deprecated_os,omitempty"`
-	Description  string               `json:"description"`
-	Group        CatalogEntryGroup    `json:"group"`
-	Id           string               `json:"id"`
-	Keys         []CatalogKey         `json:"keys"`
-	Kind         CatalogEntryKind     `json:"kind"`
-	Levels       []CatalogEntryLevels `json:"levels"`
-	MinOs        *string              `json:"min_os,omitempty"`
-	Multiple     *bool                `json:"multiple,omitempty"`
-	Title        string               `json:"title"`
-	Type         string               `json:"type"`
+	Description string            `json:"description"`
+	Group       CatalogEntryGroup `json:"group"`
+	Id          string            `json:"id"`
+	Keys        []CatalogKey      `json:"keys"`
+	Kind        CatalogEntryKind  `json:"kind"`
+	Multiple    *bool             `json:"multiple,omitempty"`
+	Platforms   Platforms         `json:"platforms"`
+	Title       string            `json:"title"`
+	Type        string            `json:"type"`
 }
 
 // CatalogEntryGroup defines model for CatalogEntry.Group.
@@ -1217,28 +1347,25 @@ type CatalogEntryGroup string
 // CatalogEntryKind defines model for CatalogEntry.Kind.
 type CatalogEntryKind string
 
-// CatalogEntryLevels defines model for CatalogEntry.Levels.
-type CatalogEntryLevels string
-
 // CatalogKey defines model for CatalogKey.
 type CatalogKey struct {
-	Default      any     `json:"default,omitempty"`
-	DeprecatedOs *string `json:"deprecated_os,omitempty"`
-	Description  *string `json:"description,omitempty"`
+	Default     any     `json:"default,omitempty"`
+	Description *string `json:"description,omitempty"`
 
 	// Excludes Sibling keys this key cannot be set with.
 	Excludes *[]string `json:"excludes,omitempty"`
 
 	// Format Apple's subtype of a string key; the server checks values against it.
-	Format   *CatalogKeyFormat   `json:"format,omitempty"`
-	Items    *CatalogKey         `json:"items,omitempty"`
-	Keys     *[]CatalogKey       `json:"keys,omitempty"`
-	Levels   *[]CatalogKeyLevels `json:"levels,omitempty"`
-	MinOs    *string             `json:"min_os,omitempty"`
-	Name     string              `json:"name"`
-	Options  *[]CatalogOption    `json:"options,omitempty"`
-	Range    *CatalogRange       `json:"range,omitempty"`
-	Required *bool               `json:"required,omitempty"`
+	Format  *CatalogKeyFormat `json:"format,omitempty"`
+	Items   *CatalogKey       `json:"items,omitempty"`
+	Keys    *[]CatalogKey     `json:"keys,omitempty"`
+	Name    string            `json:"name"`
+	Options *[]CatalogOption  `json:"options,omitempty"`
+
+	// Platforms When set, exactly the platforms that have the key; each support's levels, when empty, are the entry's. Absent: the key follows its entry.
+	Platforms *Platforms    `json:"platforms,omitempty"`
+	Range     *CatalogRange `json:"range,omitempty"`
+	Required  *bool         `json:"required,omitempty"`
 
 	// RequiredWhen The key is required while every condition holds.
 	RequiredWhen *[]CatalogCond `json:"required_when,omitempty"`
@@ -1252,9 +1379,6 @@ type CatalogKey struct {
 
 // CatalogKeyFormat Apple's subtype of a string key; the server checks values against it.
 type CatalogKeyFormat string
-
-// CatalogKeyLevels defines model for CatalogKey.Levels.
-type CatalogKeyLevels string
 
 // CatalogKeyType defines model for CatalogKey.Type.
 type CatalogKeyType string
@@ -1339,8 +1463,11 @@ type CommandRequest struct {
 	Message *string `json:"message,omitempty"`
 
 	// PhoneNumber DeviceLock only.
-	PhoneNumber *string            `json:"phone_number,omitempty"`
-	Type        CommandRequestType `json:"type"`
+	PhoneNumber *string `json:"phone_number,omitempty"`
+
+	// Pin DeviceLock on a Mac: the six-digit code that unlocks it, required there and refused for an iPhone or iPad. mdm keeps it only until the command is sent and never returns it; the MDM server's command log keeps the command as sent, as Apple's protocol needs.
+	Pin  *string            `json:"pin,omitempty"`
+	Type CommandRequestType `json:"type"`
 }
 
 // CommandRequestType defines model for CommandRequest.Type.
@@ -1383,9 +1510,12 @@ type Device struct {
 	CreatedAt time.Time `json:"created_at"`
 
 	// EnrollmentId The enrollment ID bound to this device.
-	EnrollmentId *string            `json:"enrollment_id"`
-	Id           openapi_types.UUID `json:"id"`
-	LastSeenAt   *time.Time         `json:"last_seen_at"`
+	EnrollmentId *string `json:"enrollment_id"`
+
+	// Filevault What a Mac whose policy holds FileVault last reported, through the SecurityInfo the controller asks for. Null before it reported, and for iPhones and iPads.
+	Filevault  *DeviceFileVault   `json:"filevault"`
+	Id         openapi_types.UUID `json:"id"`
+	LastSeenAt *time.Time         `json:"last_seen_at"`
 
 	// MemberId The member who owns the device. Null when it is the tenant's.
 	MemberId *openapi_types.UUID `json:"member_id"`
@@ -1395,9 +1525,12 @@ type Device struct {
 	// OsBehind Below its tenant's minimum, or below os_latest when the tenant sets none.
 	OsBehind bool `json:"os_behind"`
 
-	// OsLatest The newest iOS Apple publishes for its model, from the daily check.
+	// OsLatest The newest iOS, iPadOS, or macOS Apple publishes for it, from the daily check.
 	OsLatest  *string `json:"os_latest"`
 	OsVersion *string `json:"os_version"`
+
+	// Platform ios for iPhone and iPad, macos for Mac, unsupported for a device mdm does not manage (it takes no policy). From the model its check-ins report; null until the first.
+	Platform *DevicePlatform `json:"platform"`
 
 	// Policy The deployment of the device's effective policy. Its items are read with profiles:read: GET .../effective-policy (with provenance) and GET .../settings (the device's own).
 	Policy       *DevicePolicy `json:"policy"`
@@ -1411,6 +1544,9 @@ type Device struct {
 	Supervised *bool   `json:"supervised"`
 	Udid       *string `json:"udid"`
 }
+
+// DevicePlatform ios for iPhone and iPad, macos for Mac, unsupported for a device mdm does not manage (it takes no policy). From the model its check-ins report; null until the first.
+type DevicePlatform string
 
 // DeviceStatus defines model for Device.Status.
 type DeviceStatus string
@@ -1448,6 +1584,15 @@ type DeviceEnrolledEvent struct {
 // DeviceEnrolledEventType defines model for DeviceEnrolledEvent.Type.
 type DeviceEnrolledEventType string
 
+// DeviceFileVault What a Mac whose policy holds FileVault last reported, through the SecurityInfo the controller asks for. Null before it reported, and for iPhones and iPads.
+type DeviceFileVault struct {
+	Enabled bool `json:"enabled"`
+
+	// RecoveryKeyEscrowed Whether the Mac escrowed its personal recovery key; read it with GET .../recovery-key.
+	RecoveryKeyEscrowed bool      `json:"recovery_key_escrowed"`
+	ReportedAt          time.Time `json:"reported_at"`
+}
+
 // DeviceMemberRequest defines model for DeviceMemberRequest.
 type DeviceMemberRequest struct {
 	// Member The member id, or `ext:` and the account's id for the member.
@@ -1458,16 +1603,16 @@ type DeviceMemberRequest struct {
 type DeviceOSBehindData struct {
 	DeviceId openapi_types.UUID `json:"device_id"`
 
-	// LatestVersion The newest iOS Apple publishes for its model; null when unknown.
+	// LatestVersion The newest version Apple publishes for the device; null when unknown.
 	LatestVersion *string `json:"latest_version"`
 
 	// MemberId The member who owns the device; null when it is the tenant's.
 	MemberId *openapi_types.UUID `json:"member_id"`
 
-	// MinimumVersion The tenant's minimum iOS version; null when it sets none.
+	// MinimumVersion The tenant's minimum for the device's platform; null when it sets none.
 	MinimumVersion *string `json:"minimum_version"`
 
-	// OsVersion The iOS version the device runs.
+	// OsVersion The OS version the device runs.
 	OsVersion string `json:"os_version"`
 
 	// TenantExternalId The account's own id for the tenant; null when it has none.
@@ -1704,7 +1849,7 @@ type ItemStatus struct {
 	Id  string  `json:"id"`
 	Key *string `json:"key"`
 
-	// MinOs The iOS version the item needs, with reason requires_os.
+	// MinOs The OS version the item needs on the device's platform, with reason requires_os.
 	MinOs *string `json:"min_os"`
 
 	// Reason Set when status is unsupported.
@@ -1746,6 +1891,9 @@ type Me struct {
 	Account *AccountRef `json:"account,omitempty"`
 	Kind    MeKind      `json:"kind"`
 
+	// Organizations For a sign-in: the organizations the person belongs to that mdm has bound, the current one first. A switch signs in to another through Auth0. Empty for API clients and delegated tokens.
+	Organizations []MeOrganization `json:"organizations"`
+
 	// Role For tenant_admin and account_admin.
 	Role *MeRole `json:"role,omitempty"`
 
@@ -1759,6 +1907,23 @@ type MeKind string
 
 // MeRole For tenant_admin and account_admin.
 type MeRole string
+
+// MeOrganization defines model for MeOrganization.
+type MeOrganization struct {
+	Current bool `json:"current"`
+
+	// Kind tenant (the admin app), account (an account's console), or platform.
+	Kind MeOrganizationKind `json:"kind"`
+
+	// Name The tenant's or account's name, or Platform.
+	Name string `json:"name"`
+
+	// OrgId The Auth0 organization id: the organization parameter of a sign-in.
+	OrgId string `json:"org_id"`
+}
+
+// MeOrganizationKind tenant (the admin app), account (an account's console), or platform.
+type MeOrganizationKind string
 
 // Member defines model for Member.
 type Member struct {
@@ -1783,6 +1948,13 @@ type MemberRequest struct {
 type MemberUpdate struct {
 	ExternalId *string `json:"external_id,omitempty"`
 	Name       *string `json:"name,omitempty"`
+}
+
+// Platforms defines model for Platforms.
+type Platforms struct {
+	// Ios iOS and iPadOS.
+	Ios   *Support `json:"ios,omitempty"`
+	Macos *Support `json:"macos,omitempty"`
 }
 
 // Policy Settings: items from the catalog (GET /api/v1/catalog). Items a device's level or OS cannot take are left out of its declarations and reported unsupported. Secret keys (marked in the catalog) are write-only: responses show {"secret": "set"}; a PUT that sends it keeps the stored value, a string replaces it, and leaving the key out clears it.
@@ -1888,17 +2060,25 @@ type QueryColumn struct {
 // QueryColumnType defines model for QueryColumn.Type.
 type QueryColumnType string
 
-// QueryFilters Each filter is a list the value must be in. activity takes `category` and `actor`; devices takes `state` and `supervised`.
+// QueryFilters Each filter is a list the value must be in. activity takes `category` and `actor`; devices takes `state` and `supervised`; settings takes `setting_state`; commands takes `command_status`.
 type QueryFilters struct {
 	// Actor Actor subjects.
-	Actor      *[]string                 `json:"actor,omitempty"`
-	Category   *[]QueryFiltersCategory   `json:"category,omitempty"`
-	State      *[]QueryFiltersState      `json:"state,omitempty"`
-	Supervised *[]QueryFiltersSupervised `json:"supervised,omitempty"`
+	Actor         *[]string                    `json:"actor,omitempty"`
+	Category      *[]QueryFiltersCategory      `json:"category,omitempty"`
+	CommandStatus *[]QueryFiltersCommandStatus `json:"command_status,omitempty"`
+	SettingState  *[]QueryFiltersSettingState  `json:"setting_state,omitempty"`
+	State         *[]QueryFiltersState         `json:"state,omitempty"`
+	Supervised    *[]QueryFiltersSupervised    `json:"supervised,omitempty"`
 }
 
 // QueryFiltersCategory defines model for QueryFilters.Category.
 type QueryFiltersCategory string
+
+// QueryFiltersCommandStatus defines model for QueryFilters.CommandStatus.
+type QueryFiltersCommandStatus string
+
+// QueryFiltersSettingState defines model for QueryFilters.SettingState.
+type QueryFiltersSettingState string
 
 // QueryFiltersState defines model for QueryFilters.State.
 type QueryFiltersState string
@@ -1912,7 +2092,7 @@ type QueryRequest struct {
 	Bucket  *QueryRequestBucket `json:"bucket,omitempty"`
 	Dataset QueryRequestDataset `json:"dataset"`
 
-	// Filters Each filter is a list the value must be in. activity takes `category` and `actor`; devices takes `state` and `supervised`.
+	// Filters Each filter is a list the value must be in. activity takes `category` and `actor`; devices takes `state` and `supervised`; settings takes `setting_state`; commands takes `command_status`.
 	Filters *QueryFilters `json:"filters,omitempty"`
 
 	// From Start of the range (inclusive); `to` minus 7 days when left out. Bounds the events of activity, and the creation of the devices of a query grouped by time; a devices query without time is the state now.
@@ -1948,6 +2128,15 @@ type QueryResult struct {
 	Rows    [][]any       `json:"rows"`
 }
 
+// RecoveryKey defines model for RecoveryKey.
+type RecoveryKey struct {
+	// RecoveryKey The personal recovery key, which unlocks the Mac's disk.
+	RecoveryKey string `json:"recovery_key"`
+
+	// ReportedAt When the Mac last reported it.
+	ReportedAt time.Time `json:"reported_at"`
+}
+
 // Source defines model for Source.
 type Source struct {
 	// GroupId The group the profile reached the device through, for the group layer.
@@ -1960,6 +2149,26 @@ type Source struct {
 
 // SourceLayer Where the item came from; settings is the device's own items.
 type SourceLayer string
+
+// Support defines model for Support.
+type Support struct {
+	DeprecatedOs *string `json:"deprecated_os,omitempty"`
+
+	// Levels The enrollment levels that can take it. Always set on an entry; on a key, empty means the entry's.
+	Levels *[]SupportLevels `json:"levels,omitempty"`
+	MinOs  *string          `json:"min_os,omitempty"`
+}
+
+// SupportLevels defines model for Support.Levels.
+type SupportLevels string
+
+// Template defines model for Template.
+type Template struct {
+	Id      string       `json:"id"`
+	Items   []PolicyItem `json:"items"`
+	Name    string       `json:"name"`
+	Summary string       `json:"summary"`
+}
 
 // Tenant defines model for Tenant.
 type Tenant struct {
@@ -1974,9 +2183,12 @@ type Tenant struct {
 	Id       openapi_types.UUID  `json:"id"`
 	Licence  *Licence            `json:"licence,omitempty"`
 
-	// MinOs The iOS version its devices must reach; null when the latest for each model.
-	MinOs *string `json:"min_os"`
-	Name  string  `json:"name"`
+	// MinIos The iOS and iPadOS version its iPhones and iPads must reach; null when the latest for each model.
+	MinIos *string `json:"min_ios"`
+
+	// MinMacos The macOS version its Macs must reach; null when the latest for each model.
+	MinMacos *string `json:"min_macos"`
+	Name     string  `json:"name"`
 
 	// Role The caller's role, for an admin app token only.
 	Role *TenantRole `json:"role,omitempty"`
@@ -2038,9 +2250,12 @@ type TenantUpdate struct {
 	// HolderId Moves the tenant to another credential holder of the account; enrolled devices keep their push topic.
 	HolderId *openapi_types.UUID `json:"holder_id,omitempty"`
 
-	// MinOs The iOS version its devices must reach (26.2); empty clears it. Without it a device is behind when Apple has a newer release for its model.
-	MinOs *string `json:"min_os,omitempty"`
-	Name  *string `json:"name,omitempty"`
+	// MinIos The iOS and iPadOS version its iPhones and iPads must reach (26.2); empty clears it. Without it a device is behind when Apple has a newer release for its model.
+	MinIos *string `json:"min_ios,omitempty"`
+
+	// MinMacos The macOS version its Macs must reach (26.2); empty clears it. Without it a Mac is behind when Apple has a newer release for it.
+	MinMacos *string `json:"min_macos,omitempty"`
+	Name     *string `json:"name,omitempty"`
 }
 
 // TokenRequest defines model for TokenRequest.
@@ -2264,18 +2479,29 @@ type RotateWebhookSecretParams struct {
 
 // GetCatalogParams defines parameters for GetCatalog.
 type GetCatalogParams struct {
-	Level *GetCatalogParamsLevel `form:"level,omitempty" json:"level,omitempty"`
-	Os    *string                `form:"os,omitempty" json:"os,omitempty"`
+	// Platform Only entries on this platform; with level and os, only those that apply there.
+	Platform *GetCatalogParamsPlatform `form:"platform,omitempty" json:"platform,omitempty"`
+	Level    *GetCatalogParamsLevel    `form:"level,omitempty" json:"level,omitempty"`
+	Os       *string                   `form:"os,omitempty" json:"os,omitempty"`
 
 	// MdmActor For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.
 	MdmActor *string `json:"Mdm-Actor,omitempty"`
 }
+
+// GetCatalogParamsPlatform defines parameters for GetCatalog.
+type GetCatalogParamsPlatform string
 
 // GetCatalogParamsLevel defines parameters for GetCatalog.
 type GetCatalogParamsLevel string
 
 // GetMeParams defines parameters for GetMe.
 type GetMeParams struct {
+	// MdmActor For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.
+	MdmActor *string `json:"Mdm-Actor,omitempty"`
+}
+
+// ListTemplatesParams defines parameters for ListTemplates.
+type ListTemplatesParams struct {
 	// MdmActor For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.
 	MdmActor *string `json:"Mdm-Actor,omitempty"`
 }
@@ -2428,6 +2654,12 @@ type ClearDeviceMemberParams struct {
 
 // SetDeviceMemberParams defines parameters for SetDeviceMember.
 type SetDeviceMemberParams struct {
+	// MdmActor For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.
+	MdmActor *string `json:"Mdm-Actor,omitempty"`
+}
+
+// GetRecoveryKeyParams defines parameters for GetRecoveryKey.
+type GetRecoveryKeyParams struct {
 	// MdmActor For an account client: the user the client acts for, recorded in the audit trail. Ignored for other callers.
 	MdmActor *string `json:"Mdm-Actor,omitempty"`
 }
@@ -3372,7 +3604,7 @@ type ClientInterface interface {
 
 	// GetCatalog Settings a device can take
 	//
-	// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level, only entries that level can take; with os too, only those that iOS version has. Keys carry their own level and version limits.
+	// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform, only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those that level can take there; with os as well, only those that version has. Keys carry their own platform, level, and version limits.
 	//
 	// Corresponds with GET /api/v1/catalog (the `GetCatalog` operationId).
 	GetCatalog(ctx context.Context, params *GetCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -3383,6 +3615,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /api/v1/me (the `GetMe` operationId).
 	GetMe(ctx context.Context, params *GetMeParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ListTemplates Built-in profile templates
+	//
+	// Item lists most tenants want, to copy into a profile (createProfile with a template's items) and change. A copy never follows later edits to the template. Items a device's platform or level cannot take are left out of its policy and reported, as for any profile.
+	//
+	// Corresponds with GET /api/v1/templates (the `ListTemplates` operationId).
+	ListTemplates(ctx context.Context, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListTenants Tenants the caller reaches
 	//
@@ -3492,7 +3731,7 @@ type ClientInterface interface {
 
 	// CreateCommandWithBody Send a command
 	//
-	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 	//
 	// Takes any type of body and a specified content type.
 	//
@@ -3501,7 +3740,7 @@ type ClientInterface interface {
 
 	// CreateCommand Send a command
 	//
-	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 	//
 	// Takes a body of the `application/json` content type.
 	//
@@ -3561,6 +3800,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with PUT /api/v1/tenants/{tenant}/devices/{id}/member (the `SetDeviceMember` operationId).
 	SetDeviceMember(ctx context.Context, tenant string, id openapi_types.UUID, params *SetDeviceMemberParams, body SetDeviceMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRecoveryKey Read a Mac's FileVault recovery key
+	//
+	// The personal recovery key a Mac escrowed under its policy's FileVault setting, decrypted with the tenant's escrow key. Owners and admins, and account clients with devices:write; never a delegated token. Every read is in the activity log. 404 no_recovery_key until the Mac has escrowed one.
+	//
+	// Corresponds with GET /api/v1/tenants/{tenant}/devices/{id}/recovery-key (the `GetRecoveryKey` operationId).
+	GetRecoveryKey(ctx context.Context, tenant string, id openapi_types.UUID, params *GetRecoveryKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// DeleteDeviceSettings Remove the device's own settings
 	//
@@ -4278,7 +4524,7 @@ func (c *Client) RotateWebhookSecret(ctx context.Context, webhook openapi_types.
 
 // GetCatalog Settings a device can take
 //
-// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level, only entries that level can take; with os too, only those that iOS version has. Keys carry their own level and version limits.
+// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform, only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those that level can take there; with os as well, only those that version has. Keys carry their own platform, level, and version limits.
 //
 // Corresponds with GET /api/v1/catalog (the `GetCatalog` operationId).
 func (c *Client) GetCatalog(ctx context.Context, params *GetCatalogParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -4300,6 +4546,23 @@ func (c *Client) GetCatalog(ctx context.Context, params *GetCatalogParams, reqEd
 // Corresponds with GET /api/v1/me (the `GetMe` operationId).
 func (c *Client) GetMe(ctx context.Context, params *GetMeParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetMeRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListTemplates Built-in profile templates
+//
+// Item lists most tenants want, to copy into a profile (createProfile with a template's items) and change. A copy never follows later edits to the template. Items a device's platform or level cannot take are left out of its policy and reported, as for any profile.
+//
+// Corresponds with GET /api/v1/templates (the `ListTemplates` operationId).
+func (c *Client) ListTemplates(ctx context.Context, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListTemplatesRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -4558,7 +4821,7 @@ func (c *Client) ListCommands(ctx context.Context, tenant string, id openapi_typ
 
 // CreateCommandWithBody Send a command
 //
-// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 //
 // Takes any type of body and a specified content type.
 //
@@ -4577,7 +4840,7 @@ func (c *Client) CreateCommandWithBody(ctx context.Context, tenant string, id op
 
 // CreateCommand Send a command
 //
-// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 //
 // Takes a body of the `application/json` content type.
 //
@@ -4718,6 +4981,23 @@ func (c *Client) SetDeviceMemberWithBody(ctx context.Context, tenant string, id 
 // Corresponds with PUT /api/v1/tenants/{tenant}/devices/{id}/member (the `SetDeviceMember` operationId).
 func (c *Client) SetDeviceMember(ctx context.Context, tenant string, id openapi_types.UUID, params *SetDeviceMemberParams, body SetDeviceMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewSetDeviceMemberRequest(c.Server, tenant, id, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRecoveryKey Read a Mac's FileVault recovery key
+//
+// The personal recovery key a Mac escrowed under its policy's FileVault setting, decrypted with the tenant's escrow key. Owners and admins, and account clients with devices:write; never a delegated token. Every read is in the activity log. 404 no_recovery_key until the Mac has escrowed one.
+//
+// Corresponds with GET /api/v1/tenants/{tenant}/devices/{id}/recovery-key (the `GetRecoveryKey` operationId).
+func (c *Client) GetRecoveryKey(ctx context.Context, tenant string, id openapi_types.UUID, params *GetRecoveryKeyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRecoveryKeyRequest(c.Server, tenant, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -6368,6 +6648,18 @@ func NewGetCatalogRequest(server string, params *GetCatalogParams) (*http.Reques
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
+		if params.Platform != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "platform", *params.Platform, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Level != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "level", *params.Level, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
@@ -6431,6 +6723,48 @@ func NewGetMeRequest(server string, params *GetMeParams) (*http.Request, error) 
 	}
 
 	operationPath := "/api/v1/me"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+
+		if params.MdmActor != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Mdm-Actor", *params.MdmActor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Mdm-Actor", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewListTemplatesRequest constructs an http.Request for the ListTemplates method
+func NewListTemplatesRequest(server string, params *ListTemplatesParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/templates"
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -7703,6 +8037,62 @@ func NewSetDeviceMemberRequestWithBody(server string, tenant string, id openapi_
 	}
 
 	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.MdmActor != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Mdm-Actor", *params.MdmActor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Mdm-Actor", headerParam0)
+		}
+
+	}
+
+	return req, nil
+}
+
+// NewGetRecoveryKeyRequest constructs an http.Request for the GetRecoveryKey method
+func NewGetRecoveryKeyRequest(server string, tenant string, id openapi_types.UUID, params *GetRecoveryKeyParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "tenant", tenant, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: "uuid"})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := "/api/v1/tenants/" + pathParam0 + "/devices/" + pathParam1 + "/recovery-key"
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
 
 	if params != nil {
 
@@ -9571,7 +9961,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetCatalogWithResponse Settings a device can take
 	//
-	// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level, only entries that level can take; with os too, only those that iOS version has. Keys carry their own level and version limits.
+	// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform, only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those that level can take there; with os as well, only those that version has. Keys carry their own platform, level, and version limits.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -9586,6 +9976,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /api/v1/me (the `GetMe` operationId).
 	GetMeWithResponse(ctx context.Context, params *GetMeParams, reqEditors ...RequestEditorFn) (*GetMeResponse, error)
+
+	// ListTemplatesWithResponse Built-in profile templates
+	//
+	// Item lists most tenants want, to copy into a profile (createProfile with a template's items) and change. A copy never follows later edits to the template. Items a device's platform or level cannot take are left out of its policy and reported, as for any profile.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/templates (the `ListTemplates` operationId).
+	ListTemplatesWithResponse(ctx context.Context, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*ListTemplatesResponse, error)
 
 	// ListTenantsWithResponse Tenants the caller reaches
 	//
@@ -9711,7 +10110,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateCommandWithBodyWithResponse Send a command
 	//
-	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 	//
 	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -9720,7 +10119,7 @@ type ClientWithResponsesInterface interface {
 
 	// CreateCommandWithResponse Send a command
 	//
-	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+	// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 	//
 	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 	//
@@ -9792,6 +10191,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /api/v1/tenants/{tenant}/devices/{id}/member (the `SetDeviceMember` operationId).
 	SetDeviceMemberWithResponse(ctx context.Context, tenant string, id openapi_types.UUID, params *SetDeviceMemberParams, body SetDeviceMemberJSONRequestBody, reqEditors ...RequestEditorFn) (*SetDeviceMemberResponse, error)
+
+	// GetRecoveryKeyWithResponse Read a Mac's FileVault recovery key
+	//
+	// The personal recovery key a Mac escrowed under its policy's FileVault setting, decrypted with the tenant's escrow key. Owners and admins, and account clients with devices:write; never a delegated token. Every read is in the activity log. 404 no_recovery_key until the Mac has escrowed one.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /api/v1/tenants/{tenant}/devices/{id}/recovery-key (the `GetRecoveryKey` operationId).
+	GetRecoveryKeyWithResponse(ctx context.Context, tenant string, id openapi_types.UUID, params *GetRecoveryKeyParams, reqEditors ...RequestEditorFn) (*GetRecoveryKeyResponse, error)
 
 	// DeleteDeviceSettingsWithResponse Remove the device's own settings
 	//
@@ -11770,6 +12178,75 @@ func (r GetMeResponse) ContentType() string {
 	return ""
 }
 
+// ListTemplatesResponse429Headers the declared response headers of an HTTP 429 response for ListTemplates
+type ListTemplatesResponse429Headers struct {
+	RetryAfter *int
+}
+
+type ListTemplatesResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *[]Template
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *ListTemplatesResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListTemplatesResponse) GetJSON200() *[]Template {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r ListTemplatesResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r ListTemplatesResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r ListTemplatesResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r ListTemplatesResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListTemplatesResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListTemplatesResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListTemplatesResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListTenantsResponse429Headers the declared response headers of an HTTP 429 response for ListTenants
 type ListTenantsResponse429Headers struct {
 	RetryAfter *int
@@ -13425,6 +13902,89 @@ func (r SetDeviceMemberResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r SetDeviceMemberResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetRecoveryKeyResponse429Headers the declared response headers of an HTTP 429 response for GetRecoveryKey
+type GetRecoveryKeyResponse429Headers struct {
+	RetryAfter *int
+}
+
+type GetRecoveryKeyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RecoveryKey
+	// ApplicationproblemJSON400 the response for an HTTP 400 `application/problem+json` response
+	ApplicationproblemJSON400 *Problem
+	// ApplicationproblemJSON401 the response for an HTTP 401 `application/problem+json` response
+	ApplicationproblemJSON401 *Problem
+	// ApplicationproblemJSON403 the response for an HTTP 403 `application/problem+json` response
+	ApplicationproblemJSON403 *Problem
+	// ApplicationproblemJSON404 the response for an HTTP 404 `application/problem+json` response
+	ApplicationproblemJSON404 *Problem
+	// ApplicationproblemJSON429 the response for an HTTP 429 `application/problem+json` response
+	ApplicationproblemJSON429 *Problem
+	// Headers429 the parsed response headers for an HTTP 429 response
+	Headers429 *GetRecoveryKeyResponse429Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRecoveryKeyResponse) GetJSON200() *RecoveryKey {
+	return r.JSON200
+}
+
+// GetApplicationproblemJSON400 returns the response for an HTTP 400 `application/problem+json` response
+func (r GetRecoveryKeyResponse) GetApplicationproblemJSON400() *Problem {
+	return r.ApplicationproblemJSON400
+}
+
+// GetApplicationproblemJSON401 returns the response for an HTTP 401 `application/problem+json` response
+func (r GetRecoveryKeyResponse) GetApplicationproblemJSON401() *Problem {
+	return r.ApplicationproblemJSON401
+}
+
+// GetApplicationproblemJSON403 returns the response for an HTTP 403 `application/problem+json` response
+func (r GetRecoveryKeyResponse) GetApplicationproblemJSON403() *Problem {
+	return r.ApplicationproblemJSON403
+}
+
+// GetApplicationproblemJSON404 returns the response for an HTTP 404 `application/problem+json` response
+func (r GetRecoveryKeyResponse) GetApplicationproblemJSON404() *Problem {
+	return r.ApplicationproblemJSON404
+}
+
+// GetApplicationproblemJSON429 returns the response for an HTTP 429 `application/problem+json` response
+func (r GetRecoveryKeyResponse) GetApplicationproblemJSON429() *Problem {
+	return r.ApplicationproblemJSON429
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRecoveryKeyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRecoveryKeyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRecoveryKeyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRecoveryKeyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -16082,7 +16642,7 @@ func (c *ClientWithResponses) RotateWebhookSecretWithResponse(ctx context.Contex
 
 // GetCatalogWithResponse Settings a device can take
 //
-// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level, only entries that level can take; with os too, only those that iOS version has. Keys carry their own level and version limits.
+// Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform, only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those that level can take there; with os as well, only those that version has. Keys carry their own platform, level, and version limits.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -16108,6 +16668,21 @@ func (c *ClientWithResponses) GetMeWithResponse(ctx context.Context, params *Get
 		return nil, err
 	}
 	return ParseGetMeResponse(rsp)
+}
+
+// ListTemplatesWithResponse Built-in profile templates
+//
+// Item lists most tenants want, to copy into a profile (createProfile with a template's items) and change. A copy never follows later edits to the template. Items a device's platform or level cannot take are left out of its policy and reported, as for any profile.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/templates (the `ListTemplates` operationId).
+func (c *ClientWithResponses) ListTemplatesWithResponse(ctx context.Context, params *ListTemplatesParams, reqEditors ...RequestEditorFn) (*ListTemplatesResponse, error) {
+	rsp, err := c.ListTemplates(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListTemplatesResponse(rsp)
 }
 
 // ListTenantsWithResponse Tenants the caller reaches
@@ -16318,7 +16893,7 @@ func (c *ClientWithResponses) ListCommandsWithResponse(ctx context.Context, tena
 
 // CreateCommandWithBodyWithResponse Send a command
 //
-// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 //
 // Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
 //
@@ -16333,7 +16908,7 @@ func (c *ClientWithResponses) CreateCommandWithBodyWithResponse(ctx context.Cont
 
 // CreateCommandWithResponse Send a command
 //
-// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device.
+// Accepts a command for an enrolled device. It is handed to the MDM server after the request commits; its status says where it is (GET .../commands/{command}). Returns 409 for any other device. Unenroll asks the device to remove its enrollment profile (RemoveProfile), which ends its management and removes every setting and declaration it installed; the device record stays, and device.unenrolled follows its CheckOut.
 //
 // Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
 //
@@ -16458,6 +17033,21 @@ func (c *ClientWithResponses) SetDeviceMemberWithResponse(ctx context.Context, t
 		return nil, err
 	}
 	return ParseSetDeviceMemberResponse(rsp)
+}
+
+// GetRecoveryKeyWithResponse Read a Mac's FileVault recovery key
+//
+// The personal recovery key a Mac escrowed under its policy's FileVault setting, decrypted with the tenant's escrow key. Owners and admins, and account clients with devices:write; never a delegated token. Every read is in the activity log. 404 no_recovery_key until the Mac has escrowed one.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /api/v1/tenants/{tenant}/devices/{id}/recovery-key (the `GetRecoveryKey` operationId).
+func (c *ClientWithResponses) GetRecoveryKeyWithResponse(ctx context.Context, tenant string, id openapi_types.UUID, params *GetRecoveryKeyParams, reqEditors ...RequestEditorFn) (*GetRecoveryKeyResponse, error) {
+	rsp, err := c.GetRecoveryKey(ctx, tenant, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRecoveryKeyResponse(rsp)
 }
 
 // DeleteDeviceSettingsWithResponse Remove the device's own settings
@@ -18478,6 +19068,66 @@ func ParseGetMeResponse(rsp *http.Response) (*GetMeResponse, error) {
 	return response, nil
 }
 
+// ParseListTemplatesResponse parses an HTTP response from a ListTemplatesWithResponse call
+func ParseListTemplatesResponse(rsp *http.Response) (*ListTemplatesResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListTemplatesResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest []Template
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers ListTemplatesResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseListTenantsResponse parses an HTTP response from a ListTenantsWithResponse call
 func ParseListTenantsResponse(rsp *http.Response) (*ListTenantsResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -19958,6 +20608,80 @@ func ParseSetDeviceMemberResponse(rsp *http.Response) (*SetDeviceMemberResponse,
 	switch {
 	case rsp.StatusCode == 429:
 		var headers SetDeviceMemberResponse429Headers
+		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
+			var value int
+			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.RetryAfter = &value
+		}
+		response.Headers429 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetRecoveryKeyResponse parses an HTTP response from a GetRecoveryKeyWithResponse call
+func ParseGetRecoveryKeyResponse(rsp *http.Response) (*GetRecoveryKeyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRecoveryKeyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RecoveryKey
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 429:
+		var dest Problem
+		if err := runtime.JSONUnmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.ApplicationproblemJSON429 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 429:
+		var headers GetRecoveryKeyResponse429Headers
 		if values := rsp.Header.Values("Retry-After"); len(values) > 0 {
 			var value int
 			if err := runtime.BindStyledParameterWithOptions("simple", "Retry-After", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "integer", Format: ""}); err != nil {

@@ -10,6 +10,7 @@ from ... import errors
 
 from ...models.catalog_response import CatalogResponse
 from ...models.get_catalog_level import GetCatalogLevel
+from ...models.get_catalog_platform import GetCatalogPlatform
 from ...models.problem import Problem
 from ...types import UNSET, Unset
 from typing import cast
@@ -18,6 +19,7 @@ from typing import cast
 
 def _get_kwargs(
     *,
+    platform: GetCatalogPlatform | Unset = UNSET,
     level: GetCatalogLevel | Unset = UNSET,
     os: str | Unset = UNSET,
     mdm_actor: str | Unset = UNSET,
@@ -32,6 +34,12 @@ def _get_kwargs(
     
 
     params: dict[str, Any] = {}
+
+    json_platform: str | Unset = UNSET
+    if not isinstance(platform, Unset):
+        json_platform = platform.value
+
+    params["platform"] = json_platform
 
     json_level: str | Unset = UNSET
     if not isinstance(level, Unset):
@@ -111,6 +119,7 @@ def _build_response(*, client: AuthenticatedClient | Client, response: httpx2.Re
 def sync_detailed(
     *,
     client: AuthenticatedClient,
+    platform: GetCatalogPlatform | Unset = UNSET,
     level: GetCatalogLevel | Unset = UNSET,
     os: str | Unset = UNSET,
     mdm_actor: str | Unset = UNSET,
@@ -118,11 +127,13 @@ def sync_detailed(
 ) -> Response[CatalogResponse | Problem]:
     """ Settings a device can take
 
-     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level,
-    only entries that level can take; with os too, only those that iOS version has. Keys carry their own
-    level and version limits.
+     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform,
+    only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those
+    that level can take there; with os as well, only those that version has. Keys carry their own
+    platform, level, and version limits.
 
     Args:
+        platform (GetCatalogPlatform | Unset):
         level (GetCatalogLevel | Unset):
         os (str | Unset):
         mdm_actor (str | Unset):
@@ -137,7 +148,8 @@ def sync_detailed(
 
 
     kwargs = _get_kwargs(
-        level=level,
+        platform=platform,
+level=level,
 os=os,
 mdm_actor=mdm_actor,
 
@@ -152,6 +164,7 @@ mdm_actor=mdm_actor,
 def sync(
     *,
     client: AuthenticatedClient,
+    platform: GetCatalogPlatform | Unset = UNSET,
     level: GetCatalogLevel | Unset = UNSET,
     os: str | Unset = UNSET,
     mdm_actor: str | Unset = UNSET,
@@ -159,11 +172,13 @@ def sync(
 ) -> CatalogResponse | Problem | None:
     """ Settings a device can take
 
-     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level,
-    only entries that level can take; with os too, only those that iOS version has. Keys carry their own
-    level and version limits.
+     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform,
+    only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those
+    that level can take there; with os as well, only those that version has. Keys carry their own
+    platform, level, and version limits.
 
     Args:
+        platform (GetCatalogPlatform | Unset):
         level (GetCatalogLevel | Unset):
         os (str | Unset):
         mdm_actor (str | Unset):
@@ -179,6 +194,7 @@ def sync(
 
     return sync_detailed(
         client=client,
+platform=platform,
 level=level,
 os=os,
 mdm_actor=mdm_actor,
@@ -188,6 +204,7 @@ mdm_actor=mdm_actor,
 async def asyncio_detailed(
     *,
     client: AuthenticatedClient,
+    platform: GetCatalogPlatform | Unset = UNSET,
     level: GetCatalogLevel | Unset = UNSET,
     os: str | Unset = UNSET,
     mdm_actor: str | Unset = UNSET,
@@ -195,11 +212,13 @@ async def asyncio_detailed(
 ) -> Response[CatalogResponse | Problem]:
     """ Settings a device can take
 
-     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level,
-    only entries that level can take; with os too, only those that iOS version has. Keys carry their own
-    level and version limits.
+     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform,
+    only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those
+    that level can take there; with os as well, only those that version has. Keys carry their own
+    platform, level, and version limits.
 
     Args:
+        platform (GetCatalogPlatform | Unset):
         level (GetCatalogLevel | Unset):
         os (str | Unset):
         mdm_actor (str | Unset):
@@ -214,7 +233,8 @@ async def asyncio_detailed(
 
 
     kwargs = _get_kwargs(
-        level=level,
+        platform=platform,
+level=level,
 os=os,
 mdm_actor=mdm_actor,
 
@@ -229,6 +249,7 @@ mdm_actor=mdm_actor,
 async def asyncio(
     *,
     client: AuthenticatedClient,
+    platform: GetCatalogPlatform | Unset = UNSET,
     level: GetCatalogLevel | Unset = UNSET,
     os: str | Unset = UNSET,
     mdm_actor: str | Unset = UNSET,
@@ -236,11 +257,13 @@ async def asyncio(
 ) -> CatalogResponse | Problem | None:
     """ Settings a device can take
 
-     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With level,
-    only entries that level can take; with os too, only those that iOS version has. Keys carry their own
-    level and version limits.
+     Every setting mdm can manage, from Apple's device-management schema (Release-v27.2). With platform,
+    only entries on that platform (ios for iPhone and iPad, macos for Mac); with level too, only those
+    that level can take there; with os as well, only those that version has. Keys carry their own
+    platform, level, and version limits.
 
     Args:
+        platform (GetCatalogPlatform | Unset):
         level (GetCatalogLevel | Unset):
         os (str | Unset):
         mdm_actor (str | Unset):
@@ -256,6 +279,7 @@ async def asyncio(
 
     return (await asyncio_detailed(
         client=client,
+platform=platform,
 level=level,
 os=os,
 mdm_actor=mdm_actor,

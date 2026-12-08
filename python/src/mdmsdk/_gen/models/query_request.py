@@ -36,7 +36,8 @@ class QueryRequest:
             bucket (QueryRequestBucket | Unset): For a query with a time dimension, in UTC. Left out: hour up to 2 days, day
                 up to 90 days, week beyond. At most 1000 buckets.
             filters (QueryFilters | Unset): Each filter is a list the value must be in. activity takes `category` and
-                `actor`; devices takes `state` and `supervised`.
+                `actor`; devices takes `state` and `supervised`; settings takes `setting_state`; commands takes
+                `command_status`.
             from_ (datetime.datetime | Unset): Start of the range (inclusive); `to` minus 7 days when left out. Bounds the
                 events of activity, and the creation of the devices of a query grouped by time; a devices query without time is
                 the state now.
