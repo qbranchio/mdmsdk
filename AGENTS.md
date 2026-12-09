@@ -11,6 +11,7 @@ mdmsdk is the public SDK for the mdm API, in Go (repo root, `github.com/qbranchi
 - `methods.yaml`: every public operationId and its SDK service and method. Both SDKs generate their services from it.
 - `scenarios/*.yaml`: behavior both SDKs must show (retries, errors, idempotency, pagination, webhooks). See `scenarios/README.md`.
 - `api/` (Go) and `python/src/mdmsdk/_gen` (Python): generated. Never edit.
+- `cmd/mdm`: the `mdm` CLI, an MCP client of the server's `/api/mcp`: it makes a command of each tool the server lists for the caller. `mdm login` is Auth0 authorization code with PKCE on a loopback port (47615-47617).
 - `examples/`: one runnable file per task in curl, Go, and Python. The docs and the skill embed them.
 
 ## Rules

@@ -61,6 +61,7 @@ export default defineConfig({
           items: [
             'guides/authentication',
             'guides/browser',
+            'guides/cli-and-mcp',
             'guides/idempotency-and-retries',
             'guides/errors',
             'guides/webhooks',
