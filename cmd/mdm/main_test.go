@@ -24,9 +24,9 @@ import (
 // MCP tools shaped as mdm's are (JSON results, positionals marked, --yes on
 // destructive ones). It records the bearer of each MCP request.
 type fakeMDM struct {
-	srv     *httptest.Server
-	mu      sync.Mutex
-	bearers []string
+	srv       *httptest.Server
+	mu        sync.Mutex
+	bearers   []string
 	deleted   []string
 	keys      []string
 	refreshes int
@@ -297,5 +297,19 @@ func TestRenewalOnceAcrossCommands(t *testing.T) {
 	must(t, err)
 	if kept.RefreshToken != "r2" {
 		t.Fatalf("kept refresh token %q, want the rotated one", kept.RefreshToken)
+	}
+}
+
+func TestLogoutWithoutKeyring(t *testing.T) {
+	isolate(t)
+	keyring.MockInitWithError(errors.New("no keyring"))
+	base := "https://mdm.test"
+	must(t, saveToken(base, &oauth2.Token{AccessToken: "a", RefreshToken: "r"}))
+	if tok, err := loadToken(base); err != nil || tok == nil {
+		t.Fatalf("kept in the file: %v %v", tok, err)
+	}
+	must(t, deleteToken(base))
+	if tok, err := loadToken(base); err != nil || tok != nil {
+		t.Fatalf("after logout: %v %v", tok, err)
 	}
 }

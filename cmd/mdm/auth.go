@@ -287,6 +287,11 @@ func login(ctx context.Context, s *server, org string, out io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("sign-in failed: %w", err)
 	}
+	unlock, err := lockServer(s.URL)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	return saveToken(s.URL, tok)
 }
 
@@ -337,11 +342,28 @@ func saveToken(base string, t *oauth2.Token) error {
 		}
 		return nil
 	}
-	f := tokenFile(base)
+	return writeFileAtomic(tokenFile(base), b)
+}
+
+// writeFileAtomic replaces f in one step, so a reader sees the old token or
+// the new one, never part of either.
+func writeFileAtomic(f string, b []byte) error {
 	if err := os.MkdirAll(filepath.Dir(f), 0o700); err != nil {
 		return err
 	}
-	return os.WriteFile(f, b, 0o600)
+	tmp, err := os.CreateTemp(filepath.Dir(f), ".token-*")
+	if err != nil {
+		return err
+	}
+	defer func() { _ = os.Remove(tmp.Name()) }()
+	if _, err := tmp.Write(b); err != nil {
+		_ = tmp.Close()
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmp.Name(), f)
 }
 
 func loadToken(base string) (*oauth2.Token, error) {
@@ -376,15 +398,27 @@ func loadToken(base string) (*oauth2.Token, error) {
 	return newest.Token, nil
 }
 
-// deleteToken forgets the sign-in, wherever it is kept.
+// deleteToken forgets the sign-in, wherever it is kept, holding the lock
+// a renewal holds so none saves it again after.
 func deleteToken(base string) error {
-	if err := keyring.Delete(keyringService, base); err != nil && !errors.Is(err, keyring.ErrNotFound) && !errors.Is(err, keyring.ErrUnsupportedPlatform) {
-		return fmt.Errorf("the keyring: %w", err)
+	unlock, err := lockServer(base)
+	if err != nil {
+		return err
 	}
+	defer unlock()
 	if err := os.Remove(tokenFile(base)); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
-	return nil
+	err = keyring.Delete(keyringService, base)
+	if err == nil || errors.Is(err, keyring.ErrNotFound) {
+		return nil
+	}
+	// No keyring here (a headless Linux) keeps nothing in it; one that holds
+	// the entry and refuses to delete it is a failed logout.
+	if _, gerr := keyring.Get(keyringService, base); gerr != nil && !errors.Is(gerr, keyring.ErrNotFound) {
+		return nil
+	}
+	return fmt.Errorf("the keyring: %w", err)
 }
 
 func tokenFile(base string) string {
