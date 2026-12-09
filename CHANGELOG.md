@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- `mdm`, the CLI (`go install github.com/qbranchio/mdmsdk/cmd/mdm@latest`): `mdm login` signs in through the browser, and every operation the sign-in may call is a command, as in the Developers terminal. It runs over the server's MCP endpoint, so its commands follow the server. `MDM_CLIENT_ID` and `MDM_CLIENT_SECRET`, or `MDM_TOKEN`, take the place of a sign-in.
+- Docs: the CLI and connecting an agent over MCP.
+
 ## 0.2.0
 
 The contract from mdm v0.7.16.
