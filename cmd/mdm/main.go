@@ -55,7 +55,10 @@ func run(ctx context.Context, args []string, stdout, stderr io.Writer) int {
 			_, _ = fmt.Fprintln(stdout, "mdm", version())
 			return 0
 		case "logout":
-			deleteToken(base)
+			if err := deleteToken(base); err != nil {
+				_, _ = fmt.Fprintln(stderr, "mdm logout:", err)
+				return 1
+			}
 			_, _ = fmt.Fprintln(stdout, "Signed out of", base)
 			return 0
 		case "login":

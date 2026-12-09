@@ -4,6 +4,7 @@ go 1.26.0
 
 require (
 	github.com/cenkalti/backoff/v5 v5.0.3
+	github.com/gofrs/flock v0.13.2
 	github.com/google/uuid v1.6.0
 	github.com/jarrodb/ritesh/server v0.7.8
 	github.com/modelcontextprotocol/go-sdk v1.8.0

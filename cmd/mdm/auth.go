@@ -13,8 +13,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/gofrs/flock"
 	"github.com/pkg/browser"
 	"github.com/zalando/go-keyring"
 	"golang.org/x/oauth2"
@@ -136,22 +138,46 @@ func tokenSource(ctx context.Context, s *server) (oauth2.TokenSource, error) {
 	if err != nil {
 		return nil, err
 	}
-	conf := &oauth2.Config{ClientID: s.CLIClient, Endpoint: ep}
-	return &savingSource{base: s.URL, src: conf.TokenSource(ctx, tok), last: tok.AccessToken}, nil
+	return &savingSource{ctx: ctx, base: s.URL, conf: &oauth2.Config{ClientID: s.CLIClient, Endpoint: ep}, cur: tok}, nil
 }
 
 var errNotSignedIn = errors.New("not signed in: run mdm login")
 
-// savingSource keeps a refreshed token, so the next run starts from it: the
-// refresh token rotates on every use.
+// savingSource renews the sign-in and keeps the renewed token, so the next
+// run starts from it: Auth0 rotates the refresh token on every use. A
+// renewal holds a lock across processes and first reads the kept token
+// again, so two commands at once renew it once.
 type savingSource struct {
+	ctx  context.Context
 	base string
-	src  oauth2.TokenSource
-	last string
+	conf *oauth2.Config
+	mu   sync.Mutex
+	cur  *oauth2.Token
 }
 
 func (s *savingSource) Token() (*oauth2.Token, error) {
-	t, err := s.src.Token()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cur.Valid() {
+		return s.cur, nil
+	}
+	unlock, err := lockServer(s.base)
+	if err != nil {
+		return nil, err
+	}
+	defer unlock()
+	kept, err := loadToken(s.base)
+	if err != nil {
+		return nil, err
+	}
+	if kept == nil {
+		return nil, errNotSignedIn
+	}
+	if kept.Valid() {
+		s.cur = kept // another command renewed it
+		return kept, nil
+	}
+	t, err := s.conf.TokenSource(s.ctx, kept).Token()
 	if err != nil {
 		var re *oauth2.RetrieveError
 		if errors.As(err, &re) {
@@ -159,13 +185,25 @@ func (s *savingSource) Token() (*oauth2.Token, error) {
 		}
 		return nil, err
 	}
-	if t.AccessToken != s.last {
-		s.last = t.AccessToken
-		if err := saveToken(s.base, t); err != nil {
-			return nil, err
-		}
+	if err := saveToken(s.base, t); err != nil {
+		return nil, fmt.Errorf("the renewed sign-in could not be kept: %w", err)
 	}
+	s.cur = t
 	return t, nil
+}
+
+// lockServer holds the lock on a server's kept sign-in until the returned
+// func runs.
+func lockServer(base string) (func(), error) {
+	f := tokenFile(base) + ".lock"
+	if err := os.MkdirAll(filepath.Dir(f), 0o700); err != nil {
+		return nil, err
+	}
+	l := flock.New(f)
+	if err := l.Lock(); err != nil {
+		return nil, fmt.Errorf("the sign-in is locked: %w", err)
+	}
+	return func() { _ = l.Unlock() }, nil
 }
 
 // login signs the person in through the browser (authorization code with
@@ -280,15 +318,23 @@ func firstNonEmpty(s ...string) string {
 }
 
 // Tokens are kept in the OS keyring, one entry per server. Where there is
-// no keyring (a headless Linux), in a file only the user can read.
+// no keyring (a headless Linux), in a file only the user can read. A load
+// takes the newer of the two, so a copy left behind never wins.
+
+type keptToken struct {
+	*oauth2.Token
+	SavedAt time.Time `json:"saved_at"`
+}
 
 func saveToken(base string, t *oauth2.Token) error {
-	b, err := json.Marshal(t)
+	b, err := json.Marshal(keptToken{Token: t, SavedAt: time.Now()})
 	if err != nil {
 		return err
 	}
 	if err := keyring.Set(keyringService, base, string(b)); err == nil {
-		_ = os.Remove(tokenFile(base))
+		if err := os.Remove(tokenFile(base)); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
 		return nil
 	}
 	f := tokenFile(base)
@@ -299,27 +345,46 @@ func saveToken(base string, t *oauth2.Token) error {
 }
 
 func loadToken(base string) (*oauth2.Token, error) {
-	s, err := keyring.Get(keyringService, base)
-	b := []byte(s)
-	if err != nil {
-		b, err = os.ReadFile(tokenFile(base))
-		if errors.Is(err, os.ErrNotExist) {
-			return nil, nil
+	var newest *keptToken
+	consider := func(b []byte) error {
+		var k keptToken
+		if err := json.Unmarshal(b, &k); err != nil || k.Token == nil {
+			return fmt.Errorf("the kept sign-in is unreadable: run mdm login (%v)", err)
 		}
-		if err != nil {
+		if newest == nil || k.SavedAt.After(newest.SavedAt) {
+			newest = &k
+		}
+		return nil
+	}
+	if v, err := keyring.Get(keyringService, base); err == nil {
+		if err := consider([]byte(v)); err != nil {
 			return nil, err
 		}
 	}
-	var t oauth2.Token
-	if err := json.Unmarshal(b, &t); err != nil {
-		return nil, fmt.Errorf("the kept sign-in is unreadable: run mdm login (%w)", err)
+	b, err := os.ReadFile(tokenFile(base))
+	switch {
+	case err == nil:
+		if err := consider(b); err != nil {
+			return nil, err
+		}
+	case !errors.Is(err, os.ErrNotExist):
+		return nil, err
 	}
-	return &t, nil
+	if newest == nil {
+		return nil, nil
+	}
+	return newest.Token, nil
 }
 
-func deleteToken(base string) {
-	_ = keyring.Delete(keyringService, base)
-	_ = os.Remove(tokenFile(base))
+// deleteToken forgets the sign-in, wherever it is kept.
+func deleteToken(base string) error {
+	if err := keyring.Delete(keyringService, base); err != nil && !errors.Is(err, keyring.ErrNotFound) && !errors.Is(err, keyring.ErrUnsupportedPlatform) {
+		return fmt.Errorf("the keyring: %w", err)
+	}
+	if err := os.Remove(tokenFile(base)); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	return nil
 }
 
 func tokenFile(base string) string {

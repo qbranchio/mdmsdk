@@ -4,16 +4,20 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/jarrodb/ritesh/server/tool"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/zalando/go-keyring"
+	"golang.org/x/oauth2"
 )
 
 // fakeMDM serves what the CLI needs of mdm: the metadata, an issuer, and
@@ -23,8 +27,9 @@ type fakeMDM struct {
 	srv     *httptest.Server
 	mu      sync.Mutex
 	bearers []string
-	deleted []string
-	keys    []string
+	deleted   []string
+	keys      []string
+	refreshes int
 }
 
 func newFakeMDM(t *testing.T) *fakeMDM {
@@ -87,6 +92,17 @@ func newFakeMDM(t *testing.T) *fakeMDM {
 			}
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"access_token":"person","token_type":"Bearer","refresh_token":"r1","expires_in":600}`))
+		case "refresh_token":
+			f.mu.Lock()
+			f.refreshes++
+			n := f.refreshes
+			f.mu.Unlock()
+			if r.Form.Get("refresh_token") != "r1" {
+				http.Error(w, `{"error":"invalid_grant"}`, http.StatusForbidden)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = fmt.Fprintf(w, `{"access_token":"renewed-%d","token_type":"Bearer","refresh_token":"r2","expires_in":600}`, n)
 		case "client_credentials":
 			if r.Form.Get("audience") != "https://mdm.test/api" {
 				http.Error(w, `{"error":"invalid_request"}`, http.StatusBadRequest)
@@ -119,6 +135,18 @@ func must(t *testing.T, err error) {
 	}
 }
 
+// isolate clears the credentials a run would otherwise take from the
+// developer's own environment, and keeps sign-ins out of their config.
+func isolate(t *testing.T) {
+	t.Helper()
+	keyring.MockInit()
+	for _, k := range []string{"MDM_TOKEN", "MDM_CLIENT_ID", "MDM_CLIENT_SECRET"} {
+		t.Setenv(k, "")
+	}
+	t.Setenv("XDG_CONFIG_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+}
+
 func runCLI(t *testing.T, args ...string) (string, string, int) {
 	t.Helper()
 	var out, errb bytes.Buffer
@@ -127,7 +155,7 @@ func runCLI(t *testing.T, args ...string) (string, string, int) {
 }
 
 func TestCommands(t *testing.T) {
-	keyring.MockInit()
+	isolate(t)
 	f := newFakeMDM(t)
 	t.Setenv("MDM_URL", f.srv.URL)
 	t.Setenv("MDM_TOKEN", "held")
@@ -166,7 +194,7 @@ func TestCommands(t *testing.T) {
 }
 
 func TestClientCredentials(t *testing.T) {
-	keyring.MockInit()
+	isolate(t)
 	f := newFakeMDM(t)
 	t.Setenv("MDM_URL", f.srv.URL)
 	t.Setenv("MDM_CLIENT_ID", "acct")
@@ -180,7 +208,7 @@ func TestClientCredentials(t *testing.T) {
 }
 
 func TestLogin(t *testing.T) {
-	keyring.MockInit()
+	isolate(t)
 	f := newFakeMDM(t)
 	t.Setenv("MDM_URL", f.srv.URL)
 
@@ -220,5 +248,54 @@ func TestLogin(t *testing.T) {
 	}
 	if _, errOut, code := runCLI(t, "list-devices", "acme"); code != 1 || !strings.Contains(errOut, "mdm login") {
 		t.Fatalf("after logout: code %d: %s", code, errOut)
+	}
+}
+
+func TestRenewalOnceAcrossCommands(t *testing.T) {
+	isolate(t)
+	// The file store, as on a machine with no keyring: real storage, which
+	// the lock orders (go-keyring's in-memory mock is not safe for
+	// concurrent use, and the race detector cannot see the lock).
+	keyring.MockInitWithError(errors.New("no keyring"))
+	f := newFakeMDM(t)
+	expired := &oauth2.Token{AccessToken: "old", RefreshToken: "r1", Expiry: time.Now().Add(-time.Minute)}
+	must(t, saveToken(f.srv.URL, expired))
+	s := &server{URL: f.srv.URL, Issuers: []string{f.srv.URL + "/"}, CLIClient: "cli"}
+
+	// Two commands at once, each from the kept, expired token: the refresh
+	// token rotates, so only one may spend it.
+	// Both start from it before either renews.
+	sources := make([]oauth2.TokenSource, 2)
+	for i := range sources {
+		ts, err := tokenSource(t.Context(), s)
+		must(t, err)
+		sources[i] = ts
+	}
+	var wg sync.WaitGroup
+	got := make([]string, 2)
+	errs := make([]error, 2)
+	for i, ts := range sources {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			tok, err := ts.Token()
+			if err != nil {
+				errs[i] = err
+				return
+			}
+			got[i] = tok.AccessToken
+		}()
+	}
+	wg.Wait()
+	for _, err := range errs {
+		must(t, err)
+	}
+	if f.refreshes != 1 || got[0] != got[1] {
+		t.Fatalf("%d refreshes, tokens %v: want one renewal, shared", f.refreshes, got)
+	}
+	kept, err := loadToken(f.srv.URL)
+	must(t, err)
+	if kept.RefreshToken != "r2" {
+		t.Fatalf("kept refresh token %q, want the rotated one", kept.RefreshToken)
 	}
 }
