@@ -308,7 +308,7 @@ func TestLogoutWithoutKeyring(t *testing.T) {
 	if tok, err := loadToken(base); err != nil || tok == nil {
 		t.Fatalf("kept in the file: %v %v", tok, err)
 	}
-	must(t, deleteToken(base))
+	must(t, deleteToken(t.Context(), base))
 	if tok, err := loadToken(base); err != nil || tok != nil {
 		t.Fatalf("after logout: %v %v", tok, err)
 	}

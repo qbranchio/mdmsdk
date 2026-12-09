@@ -3,7 +3,9 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -161,7 +163,7 @@ func (s *savingSource) Token() (*oauth2.Token, error) {
 	if s.cur.Valid() {
 		return s.cur, nil
 	}
-	unlock, err := lockServer(s.base)
+	unlock, err := lockServer(s.ctx, s.base)
 	if err != nil {
 		return nil, err
 	}
@@ -194,14 +196,14 @@ func (s *savingSource) Token() (*oauth2.Token, error) {
 
 // lockServer holds the lock on a server's kept sign-in until the returned
 // func runs.
-func lockServer(base string) (func(), error) {
+func lockServer(ctx context.Context, base string) (func(), error) {
 	f := tokenFile(base) + ".lock"
 	if err := os.MkdirAll(filepath.Dir(f), 0o700); err != nil {
 		return nil, err
 	}
 	l := flock.New(f)
-	if err := l.Lock(); err != nil {
-		return nil, fmt.Errorf("the sign-in is locked: %w", err)
+	if _, err := l.TryLockContext(ctx, 50*time.Millisecond); err != nil {
+		return nil, fmt.Errorf("waiting for the sign-in: %w", err)
 	}
 	return func() { _ = l.Unlock() }, nil
 }
@@ -259,7 +261,7 @@ func login(ctx context.Context, s *server, org string, out io.Writer) error {
 		if res.err != nil {
 			_, _ = fmt.Fprintf(w, "%v\n", res.err)
 		} else {
-			_, _ = io.WriteString(w, "Signed in to mdm. You can close this tab.\n")
+			_, _ = io.WriteString(w, "mdm has your sign-in. Return to your terminal; you can close this tab.\n")
 		}
 		select {
 		case got <- res:
@@ -287,7 +289,7 @@ func login(ctx context.Context, s *server, org string, out io.Writer) error {
 	if err != nil {
 		return fmt.Errorf("sign-in failed: %w", err)
 	}
-	unlock, err := lockServer(s.URL)
+	unlock, err := lockServer(ctx, s.URL)
 	if err != nil {
 		return err
 	}
@@ -400,25 +402,27 @@ func loadToken(base string) (*oauth2.Token, error) {
 
 // deleteToken forgets the sign-in, wherever it is kept, holding the lock
 // a renewal holds so none saves it again after.
-func deleteToken(base string) error {
-	unlock, err := lockServer(base)
+func deleteToken(ctx context.Context, base string) error {
+	unlock, err := lockServer(ctx, base)
 	if err != nil {
 		return err
 	}
 	defer unlock()
-	if err := os.Remove(tokenFile(base)); err != nil && !errors.Is(err, os.ErrNotExist) {
+	err = os.Remove(tokenFile(base))
+	inFile := err == nil
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 	err = keyring.Delete(keyringService, base)
-	if err == nil || errors.Is(err, keyring.ErrNotFound) {
+	switch {
+	case err == nil, errors.Is(err, keyring.ErrNotFound), errors.Is(err, keyring.ErrUnsupportedPlatform):
+		return nil
+	case inFile:
+		// Kept in the file because this machine has no usable keyring
+		// (saveToken writes the file only when the keyring refuses).
 		return nil
 	}
-	// No keyring here (a headless Linux) keeps nothing in it; one that holds
-	// the entry and refuses to delete it is a failed logout.
-	if _, gerr := keyring.Get(keyringService, base); gerr != nil && !errors.Is(gerr, keyring.ErrNotFound) {
-		return nil
-	}
-	return fmt.Errorf("the keyring: %w", err)
+	return fmt.Errorf("the OS keyring could not be reached, so the sign-in kept there stays; unlock it and run mdm logout again (%w)", err)
 }
 
 func tokenFile(base string) string {
@@ -427,6 +431,6 @@ func tokenFile(base string) string {
 		home, _ := os.UserHomeDir()
 		dir = filepath.Join(home, ".config")
 	}
-	name := strings.NewReplacer("://", "_", "/", "_", ":", "_").Replace(base)
-	return filepath.Join(dir, "mdm", "tokens", name+".json")
+	sum := sha256.Sum256([]byte(base))
+	return filepath.Join(dir, "mdm", "tokens", hex.EncodeToString(sum[:16])+".json")
 }
